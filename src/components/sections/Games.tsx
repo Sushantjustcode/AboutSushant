@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { SectionHead } from "./Iso";
-import { gsap, revealAll, useScrollScope } from "../lib/motion";
-import { sfx } from "../lib/sfx";
+import { SectionHead } from "@/components/ui/Iso";
+import { gsap, revealAll, useScrollScope } from "@/lib/motion";
+import { sfx } from "@/lib/sfx";
 
-const TowerStack = lazy(() => import("./games/TowerStack").then((m) => ({ default: m.TowerStack })));
-const AppleOfDestiny = lazy(() => import("./games/AppleOfDestiny").then((m) => ({ default: m.AppleOfDestiny })));
-const Puzzle = lazy(() => import("./games/Puzzle").then((m) => ({ default: m.Puzzle })));
+const TowerStack = lazy(() => import("@/components/games/TowerStack").then((m) => ({ default: m.TowerStack })));
+const AppleOfDestiny = lazy(() => import("@/components/games/AppleOfDestiny").then((m) => ({ default: m.AppleOfDestiny })));
+const Puzzle = lazy(() => import("@/components/games/Puzzle").then((m) => ({ default: m.Puzzle })));
 
 const CARTS = [
   { id: "stack", n: "01", name: "Tower Stack", kind: "Precision Stack", tone: "var(--color-sage)" },

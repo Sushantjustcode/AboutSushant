@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { sfx } from "../../lib/sfx";
+import { sfx } from "@/lib/sfx";
 
 const N = 5;
 

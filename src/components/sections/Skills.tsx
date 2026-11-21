@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
-import { SKILLS } from "../data/profile";
-import { revealAll, useScrollScope, gsap } from "../lib/motion";
-import { sfx } from "../lib/sfx";
-import { SectionHead } from "./Iso";
+import { SKILLS } from "@/data/profile";
+import { revealAll, useScrollScope, gsap } from "@/lib/motion";
+import { sfx } from "@/lib/sfx";
+import { SectionHead } from "@/components/ui/Iso";
 
 export function Skills() {
   const root = useRef<HTMLElement>(null);

@@ -1,5 +1,4 @@
 import { Howl, Howler } from "howler";
-import winkSoundUrl from "../assets/sounds/wink.mp3";
 
 // Enable automatic audio unlocking on user interaction across all browsers
 if (typeof window !== "undefined") {
@@ -246,9 +245,25 @@ const clawHowl = () =>
 const winkHowl = () =>
   getSound("wink", () =>
     new Howl({
-      src: [winkSoundUrl, "/sounds/wink.mp3"],
-      volume: 0.95,
-      preload: true,
+      src: [
+        createWavUri(22050, 0.085, (t) => {
+          // High-pitched elastic eye-blink / wink snap ("PLINK!")
+          // Bright elastic upward flick (1350 Hz -> 1680 Hz)
+          const f = 1350 + Math.sin(t * 140) * 330;
+          const env = Math.exp(-t * 44);
+
+          // Eyelid snap transient
+          const snap = Math.sin(2 * Math.PI * 2800 * t) * Math.exp(-t * 180) * 0.4;
+
+          // Bright harmonic presence
+          const primary = Math.sin(2 * Math.PI * f * t) * 0.75;
+          const octave = Math.sin(2 * Math.PI * (f * 2.01) * t) * 0.35;
+          const overtone = Math.sin(2 * Math.PI * (f * 3.0) * t) * 0.15;
+
+          return (primary + octave + overtone + snap) * env * 0.92;
+        }),
+      ],
+      volume: 0.9,
     })
   );
 

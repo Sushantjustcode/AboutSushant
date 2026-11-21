@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { NAV } from "../data/profile";
-import { smoothScrollTo } from "../lib/motion";
-import { downloadResume } from "../lib/resume";
-import { sfx } from "../lib/sfx";
+import { NAV } from "@/data/profile";
+import { smoothScrollTo } from "@/lib/motion";
+import { downloadResume } from "@/lib/resume";
+import { sfx } from "@/lib/sfx";
 
 export function Nav() {
   const [active, setActive] = useState("");

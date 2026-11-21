@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
-import { useMotion } from "../lib/motion";
+import { useMotion } from "@/lib/motion";
 
 /** Wraps a control so it leans toward a fine pointer. No-op on touch / reduced motion. */
 export function Magnetic({ children, strength = 0.28, className = "" }: { children: ReactNode; strength?: number; className?: string }) {

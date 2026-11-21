@@ -1,7 +1,7 @@
 import { useEffect, useRef, type PointerEvent } from "react";
-import { ACHIEVEMENTS } from "../data/profile";
-import { revealAll, useScrollScope } from "../lib/motion";
-import { SectionHead } from "./Iso";
+import { ACHIEVEMENTS } from "@/data/profile";
+import { revealAll, useScrollScope } from "@/lib/motion";
+import { SectionHead } from "@/components/ui/Iso";
 
 function Trophy({ kind, tone, glyph }: { kind: string; tone: string; glyph: string }) {
   return (

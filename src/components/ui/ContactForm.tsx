@@ -1,7 +1,7 @@
 import { useState } from "react";
 import emailjs from "@emailjs/browser";
-import { sfx } from "../lib/sfx";
-import { Magnetic } from "./Magnetic";
+import { sfx } from "@/lib/sfx";
+import { Magnetic } from "@/components/ui/Magnetic";
 
 const TOPICS = [
   { id: "collab", label: "💼 Collaboration" },

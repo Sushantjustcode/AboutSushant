@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { CONTACT } from "../data/profile";
-import { revealAll, useScrollScope, smoothScrollTo } from "../lib/motion";
-import { downloadResume } from "../lib/resume";
-import { sfx } from "../lib/sfx";
-import { Magnetic } from "./Magnetic";
-import { ContactForm } from "./ContactForm";
+import { CONTACT } from "@/data/profile";
+import { revealAll, useScrollScope, smoothScrollTo } from "@/lib/motion";
+import { downloadResume } from "@/lib/resume";
+import { sfx } from "@/lib/sfx";
+import { Magnetic } from "@/components/ui/Magnetic";
+import { ContactForm } from "@/components/ui/ContactForm";
 
 type SocialItem = { id: string; label: string; action: string; href: string; icon: string; tone: string };
 

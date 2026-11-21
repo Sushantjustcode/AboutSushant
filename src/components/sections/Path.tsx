@@ -1,7 +1,7 @@
 import { useRef } from "react";
-import { EXPERIENCE } from "../data/profile";
-import { gsap, revealAll, useScrollScope } from "../lib/motion";
-import { SectionHead } from "./Iso";
+import { EXPERIENCE } from "@/data/profile";
+import { gsap, revealAll, useScrollScope } from "@/lib/motion";
+import { SectionHead } from "@/components/ui/Iso";
 
 export function Path() {
   const root = useRef<HTMLElement>(null);

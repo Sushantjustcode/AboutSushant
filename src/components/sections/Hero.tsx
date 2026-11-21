@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { PROFILE } from "../data/profile";
-import { Magnetic } from "./Magnetic";
-import { gsap, useMotion, useScrollScope, smoothScrollTo } from "../lib/motion";
-import { downloadResume } from "../lib/resume";
-import { sfx } from "../lib/sfx";
-import sushantAvatar1 from "../assets/sushant_1.webp";
-import sushantAvatar2 from "../assets/sushant_2.webp";
+import { PROFILE } from "@/data/profile";
+import { Magnetic } from "@/components/ui/Magnetic";
+import { gsap, useMotion, useScrollScope, smoothScrollTo } from "@/lib/motion";
+import { downloadResume } from "@/lib/resume";
+import { sfx } from "@/lib/sfx";
+import sushantAvatar1 from "@/assets/sushant_1.webp";
+import sushantAvatar2 from "@/assets/sushant_2.webp";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);

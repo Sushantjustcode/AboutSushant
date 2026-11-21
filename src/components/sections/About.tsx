@@ -1,6 +1,6 @@
 import { useRef } from "react";
-import { PROFILE } from "../data/profile";
-import { gsap, useScrollScope } from "../lib/motion";
+import { PROFILE } from "@/data/profile";
+import { gsap, useScrollScope } from "@/lib/motion";
 
 function Doodle() {
   return (

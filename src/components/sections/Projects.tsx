@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { PROJECTS, type Project } from "../data/profile";
-import { gsap, useMotion, useScrollScope } from "../lib/motion";
-import { sfx } from "../lib/sfx";
-import { SectionHead } from "./Iso";
+import { PROJECTS, type Project } from "@/data/profile";
+import { gsap, useMotion, useScrollScope } from "@/lib/motion";
+import { sfx } from "@/lib/sfx";
+import { SectionHead } from "@/components/ui/Iso";
 
 function LinkSlot({ label, href }: { label: string; href: string }) {
   if (href)

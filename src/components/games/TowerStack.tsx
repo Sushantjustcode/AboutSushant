@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { sfx } from "../../lib/sfx";
+import { sfx } from "@/lib/sfx";
 
 interface Block {
   x: number;
