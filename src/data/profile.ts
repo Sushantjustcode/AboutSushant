@@ -98,12 +98,12 @@ export const PROJECTS: Project[] = [
     links: { ...noLinks },
   },
   {
-    id: "horror",
+    id: "3d-env",
     index: "03",
     kind: "game",
-    title: "Horror Game Design & 3D Modeling",
+    title: "3D Environment Design & Modeling",
     tagline: "Atmospheric forest environment & game-ready 3D assets.",
-    summary: "An atmospheric horror forest environment combined with game-ready 3D prop modeling. Explores sightlines, tension pacing, volumetric lighting, and optimized 3D assets modeled in Blender for Unity and Unreal Engine.",
+    summary: "An atmospheric horror forest environment combined with game-ready 3D prop modeling. Explores sightlines, pacing, volumetric lighting, and optimized 3D assets modeled in Blender for Unity and Unreal Engine.",
     stack: ["Unreal Engine", "Unity", "Blender", "3D Modeling", "Level Design"],
     points: [
       "Environmental composition, sightline framing, and psychological pacing",

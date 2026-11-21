@@ -6,7 +6,7 @@ import { SectionHead } from "@/components/ui/Iso";
 
 export function Skills() {
   const root = useRef<HTMLElement>(null);
-  const [open, setOpen] = useState<Set<string>>(new Set(["fe", "be"]));
+  const [open, setOpen] = useState<Set<string>>(new Set());
 
   useScrollScope(root, ({ root }) => {
     revealAll(root);
