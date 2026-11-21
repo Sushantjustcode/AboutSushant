@@ -36,13 +36,13 @@ export type SkillGroup = {
 };
 
 export const SKILLS: SkillGroup[] = [
-  { id: "fe", label: "Frontend", note: "Interactive UIs", tone: "var(--color-lav)", items: ["React.js", "JavaScript (ES6+)", "Tailwind CSS", "HTML5 & Modern CSS", "GSAP Animations", "Lenis Scroll", "Bootstrap"] },
-  { id: "be", label: "Backend", note: "Servers & APIs", tone: "var(--color-blue)", items: ["Node.js", "Express.js", "RESTful APIs", "Authentication & JWT", "MERN Stack Architecture", "CRUD Operations"] },
+  { id: "fe", label: "Frontend", note: "Interactive UIs", tone: "var(--color-lav)", items: ["React.js", "JavaScript (ES6+)", "Tailwind CSS", "HTML5 & Modern CSS", "Bootstrap"] },
+  { id: "be", label: "Backend", note: "Servers & APIs", tone: "var(--color-blue)", items: ["Node.js", "Express.js", "RESTful APIs", "Authentication & verification", "MERN Stack Architecture", "system design"] },
   { id: "db", label: "Databases", note: "Storage & Schemas", tone: "var(--color-butter)", items: ["MongoDB", "Mongoose", "SQL", "Database Design"] },
   { id: "prog", label: "Programming", note: "Core Foundations", tone: "var(--color-peach)", items: ["C", "C++", "C#", "Python", "Data Structures & Algorithms", "Object-Oriented Programming (OOP)"] },
-  { id: "game", label: "Game Development", note: "Engines & Mechanics", tone: "var(--color-sage)", items: ["Unity Engine", "Unreal Engine 5", "Level Design", "C# Gameplay Scripting", "Physics & Collisions"] },
+  { id: "game", label: "Game Development", note: "Engines & Mechanics", tone: "var(--color-sage)", items: ["Unity Engine", "Unreal Engine 5", "Level Design"] },
   { id: "3d", label: "3D & Environment Design", note: "World Building & Assets", tone: "var(--color-lav)", items: ["Blender 3D", "PBR Texturing", "3D Environment Art", "Atmospheric Lighting", "Game-Ready Props"] },
-  { id: "tools", label: "Tools & Workflow", note: "Developer Stack", tone: "var(--color-blue)", items: ["Git & GitHub", "Vite", "VS Code", "Postman", "Matter.js"] },
+  { id: "tools", label: "Tools & Workflow", note: "Developer Stack", tone: "var(--color-blue)", items: ["Git & GitHub", "Vite", "VS Code", "Postman"] },
 ];
 
 export type ProjectLinks = { github: string; live: string; video: string };
@@ -184,7 +184,7 @@ export const EDUCATION = [
 export const ACHIEVEMENTS = [
   { id: "hw", kind: "ribbon", title: "HackWars Hackathon", result: "Runner-Up", where: "NIT Karnataka", tone: "var(--color-lav)" },
   { id: "cm", kind: "ribbon", title: "CodeMaster Hackathon", result: "Runner-Up (Semifinalist)", where: "CQST College", tone: "var(--color-blue)" },
-  { id: "wh", kind: "badge", title: "WhiteHat Jr Game Developer", result: "Achievement", where: "2020", tone: "var(--color-butter)" },
+  { id: "wh", kind: "badge", title: "WhiteHat Jr Game developer of the year (2020)", result: "Achievement", where: "2020", tone: "var(--color-butter)" },
 ] as const;
 
 export const STRENGTHS = [

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { CONTACT, PROFILE } from "../data/profile";
+import { CONTACT } from "../data/profile";
 import { revealAll, useScrollScope, smoothScrollTo } from "../lib/motion";
 import { downloadResume } from "../lib/resume";
 import { sfx } from "../lib/sfx";
 import { Magnetic } from "./Magnetic";
+import { ContactForm } from "./ContactForm";
 
-type Item = { id: string; label: string; action: string; href: string; icon: string; tone: string };
+type SocialItem = { id: string; label: string; action: string; href: string; icon: string; tone: string };
 
 export function Contact() {
   const root = useRef<HTMLElement>(null);
@@ -39,15 +40,7 @@ export function Contact() {
     revealAll(root);
   });
 
-  const items: Item[] = [
-    {
-      id: "email",
-      label: "Email",
-      action: "Send a direct message",
-      href: CONTACT.email ? `mailto:${CONTACT.email}` : "mailto:sushant.dev@example.com",
-      icon: "✉",
-      tone: "var(--color-lav)",
-    },
+  const socialLinks: SocialItem[] = [
     {
       id: "linkedin",
       label: "LinkedIn",
@@ -186,76 +179,91 @@ export function Contact() {
       }}
     >
       <div className="mx-auto max-w-[1100px]">
-        <p data-reveal className="eyebrow !text-ivory/60 flex items-center gap-2">
-          <span className="led on" aria-hidden /> 07 · Final level · Let's Connect
-        </p>
+        {/* Responsive Grid: Two-column layout on desktop, clean stack on mobile */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column: Headline, Bio, Resume & Social Connects */}
+          <div className="lg:col-span-5 flex flex-col justify-between">
+            <div>
+              <p data-reveal className="eyebrow !text-ivory/60 flex items-center gap-2">
+                <span className="led on" aria-hidden /> 07 · Final level · Let's Connect
+              </p>
 
-        <h2 id="contact-title" data-reveal className="font-display text-[clamp(2.4rem,8vw,7rem)] leading-[0.92] tracking-tighter font-semibold mt-4">
-          Let's build
-          <br />
-          <em className="font-light text-lav">something great.</em>
-        </h2>
+              <h2 id="contact-title" data-reveal className="font-display text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.94] tracking-tighter font-semibold mt-4">
+                Let's build
+                <br />
+                <em className="font-light text-lav">something great.</em>
+              </h2>
 
-        <p data-reveal className="mt-5 sm:mt-6 max-w-xl text-ivory/75 text-base sm:text-lg leading-relaxed">
-          Open to opportunities in full-stack MERN development, internships, and game / 3D environment art. Collaborations and conversations are always welcome.
-        </p>
+              <p data-reveal className="mt-5 text-ivory/75 text-base sm:text-lg leading-relaxed">
+                Open to opportunities in full-stack MERN development, internships, and game / 3D environment art. Collaborations and conversations are always welcome.
+              </p>
 
-        <div data-reveal className="mt-6 sm:mt-8 flex flex-wrap items-center gap-4 sm:gap-5">
-          <Magnetic>
-            <button
-              className="key key-butter !text-sm sm:!text-base !px-6 !py-3 sm:!py-3.5"
-              onClick={() => {
-                sfx.win();
-                downloadResume();
-              }}
-            >
-              <span aria-hidden>▶</span> Download Résumé
-            </button>
-          </Magnetic>
-          <p className="font-mono text-xs text-ivory/60">{PROFILE.roles.join("  ·  ")}</p>
+              <div data-reveal className="mt-6 sm:mt-7 flex items-center gap-4">
+                <Magnetic>
+                  <button
+                    className="key key-butter !text-sm sm:!text-base !px-6 !py-3"
+                    onClick={() => {
+                      sfx.win();
+                      downloadResume();
+                    }}
+                  >
+                    <span aria-hidden>▶</span> Download Résumé
+                  </button>
+                </Magnetic>
+              </div>
+            </div>
+
+            {/* Direct Profiles (LinkedIn & GitHub) */}
+            <div data-reveal className="mt-8 pt-6 sm:pt-8 border-t border-ivory/15">
+              <span className="eyebrow !text-ivory/50 block mb-3">Direct Profiles</span>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                {socialLinks.map((c) => (
+                  <li key={c.id}>
+                    <a
+                      href={c.href}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      onClick={() => sfx.click()}
+                      className="group flex items-center justify-between gap-3 sm:gap-4 rounded-xl p-3.5 sm:p-4 border border-ivory/15 bg-ivory/[0.06] backdrop-blur-sm transition-all duration-200 hover:bg-ivory/[0.12] hover:-translate-y-0.5 shadow-xs"
+                    >
+                      <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                        <span
+                          aria-hidden
+                          className="w-10 h-10 rounded-xl grid place-items-center font-mono font-bold text-ink shrink-0 plastic text-base shadow-xs"
+                          style={{ ["--tone" as string]: c.tone }}
+                        >
+                          {c.icon}
+                        </span>
+                        <div className="min-w-0 text-left">
+                          <span className="block font-display text-base font-semibold text-ivory group-hover:text-lav transition-colors">
+                            {c.label}
+                          </span>
+                          <span className="block text-xs text-ivory/60 font-medium truncate">
+                            {c.action}
+                          </span>
+                        </div>
+                      </div>
+                      <span
+                        aria-hidden
+                        className="text-ivory/40 group-hover:text-ivory group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all text-lg shrink-0"
+                      >
+                        ↗
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Right Column: Working EmailJS Form */}
+          <div className="lg:col-span-7" data-reveal>
+            <ContactForm />
+          </div>
         </div>
 
-        {/* Contact links list */}
-        <ul className="mt-8 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {items.map((c) => (
-            <li key={c.id} data-reveal>
-              <a
-                href={c.href}
-                target={c.href.startsWith("http") ? "_blank" : undefined}
-                rel="noreferrer noopener"
-                onClick={() => sfx.click()}
-                className="group flex items-center justify-between gap-3 sm:gap-4 rounded-2xl p-4 sm:p-5 border border-ivory/15 bg-ivory/[0.07] backdrop-blur-sm transition-all duration-200 hover:bg-ivory/[0.12] hover:-translate-y-0.5 shadow-xs"
-              >
-                <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-                  <span
-                    aria-hidden
-                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl grid place-items-center font-mono font-bold text-ink shrink-0 plastic !rounded-xl text-base sm:text-lg shadow-xs"
-                    style={{ ["--tone" as string]: c.tone }}
-                  >
-                    {c.icon}
-                  </span>
-                  <div className="min-w-0 text-left">
-                    <span className="block font-display text-base sm:text-xl font-semibold text-ivory group-hover:text-lav transition-colors">
-                      {c.label}
-                    </span>
-                    <span className="block text-xs sm:text-[0.82rem] text-ivory/60 font-medium">
-                      {c.action}
-                    </span>
-                  </div>
-                </div>
-                <span
-                  aria-hidden
-                  className="text-ivory/40 group-hover:text-ivory group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all text-xl shrink-0"
-                >
-                  ↗
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-
         {/* Clean, Responsive Footer Bar */}
-        <div className="mt-12 sm:mt-20 pt-6 sm:pt-8 border-t border-ivory/15 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 text-sm text-ivory/70">
+        <div className="mt-12 sm:mt-16 pt-6 sm:pt-8 border-t border-ivory/15 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 text-sm text-ivory/70">
           {/* Signature */}
           <div className="flex items-center gap-4">
             <span className="font-display text-lg sm:text-xl tracking-tight text-ivory/80 font-medium">

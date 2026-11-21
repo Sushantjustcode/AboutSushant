@@ -229,9 +229,6 @@ export function Projects() {
                 }
                 kicker="Full-stack web applications, interactive systems, and atmospheric 3D game environments."
               />
-              <p className="mt-8 font-mono text-xs text-ink-soft flex items-center gap-3" data-reveal>
-                <span>3 featured works · 2 software · 1 horror game &amp; 3D modeling</span>
-              </p>
             </div>
           </div>
 

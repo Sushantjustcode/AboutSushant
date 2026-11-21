@@ -66,7 +66,7 @@ export function Nav() {
         <div className="paper !rounded-2xl px-3 py-2 flex items-center gap-2 relative overflow-hidden backdrop-blur-md shadow-lg border border-white/50" style={{ background: "rgba(251,247,238,.94)" }}>
           <a
             href="#top"
-            className="key key-sm key-lav font-display !text-base group transition-all duration-300 hover:scale-110 active:scale-95"
+            className="key key-sm key-lav font-display !text-sm sm:!text-base group transition-all duration-300 hover:scale-105 active:scale-95 !px-3"
             aria-label="Sushant Chauhan — back to top"
             onClick={(e) => {
               e.preventDefault();
@@ -74,7 +74,7 @@ export function Nav() {
               smoothScrollTo(0);
             }}
           >
-            <span className="group-hover:rotate-6 inline-block transition-transform duration-300">SC</span>
+            <span className="font-semibold tracking-tight inline-block transition-transform duration-300 group-hover:scale-105">Sushant</span>
           </a>
 
           {/* Desktop navigation - centered */}
@@ -101,12 +101,6 @@ export function Nav() {
           </ul>
 
           <div className="flex items-center gap-2 ml-auto md:ml-0">
-            {/* Audio Indicator */}
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sage/35 text-[0.72rem] font-mono font-medium text-ink/80 select-none">
-              <span className="w-2 h-2 rounded-full bg-sage-deep animate-pulse" />
-              <span>SFX ON</span>
-            </div>
-
             <button
               className="key key-sm key-butter hidden sm:inline-flex hover:scale-105 transition-all duration-200"
               onClick={() => {

@@ -1,4 +1,5 @@
 import { Howl, Howler } from "howler";
+import winkSoundUrl from "../assets/sounds/wink.mp3";
 
 // Enable automatic audio unlocking on user interaction across all browsers
 if (typeof window !== "undefined") {
@@ -14,7 +15,7 @@ if (typeof window !== "undefined") {
         } else {
           Howler.ctx?.resume?.();
         }
-      } catch {}
+      } catch { }
     });
   }
 }
@@ -242,65 +243,90 @@ const clawHowl = () =>
     })
   );
 
+const winkHowl = () =>
+  getSound("wink", () =>
+    new Howl({
+      src: [winkSoundUrl, "/sounds/wink.mp3"],
+      volume: 0.95,
+      preload: true,
+    })
+  );
+
+let lastWinkTime = 0;
+
 export const sfx = {
+  wink() {
+    try {
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      if (now - lastWinkTime < 650) {
+        return; // Rate limiter: prevents spam within 650ms
+      }
+      lastWinkTime = now;
+      const h = winkHowl();
+      if (h) {
+        h.stop();
+        h.play();
+      }
+    } catch { }
+  },
   click() {
     try {
       clickHowl()?.play();
-    } catch {}
+    } catch { }
   },
   flip(_on?: boolean) {
     try {
       flipHowl()?.play();
-    } catch {}
+    } catch { }
   },
   coin() {
     try {
       coinHowl()?.play();
-    } catch {}
+    } catch { }
   },
   kick() {
     try {
       kickHowl()?.play();
-    } catch {}
+    } catch { }
   },
   thud() {
     try {
       thudHowl()?.play();
-    } catch {}
+    } catch { }
   },
   drawer(_open = true) {
     try {
       drawerHowl()?.play();
-    } catch {}
+    } catch { }
   },
   win() {
     try {
       winHowl()?.play();
-    } catch {}
+    } catch { }
   },
   bad() {
     try {
       badHowl()?.play();
-    } catch {}
+    } catch { }
   },
   pop() {
     try {
       popHowl()?.play();
-    } catch {}
+    } catch { }
   },
   claw() {
     try {
       clawHowl()?.play();
-    } catch {}
+    } catch { }
   },
   jump() {
     try {
       coinHowl()?.play();
-    } catch {}
+    } catch { }
   },
   tone(_f?: number, _d?: number, _type?: string, _gain?: number) {
     try {
       clickHowl()?.play();
-    } catch {}
+    } catch { }
   },
 };

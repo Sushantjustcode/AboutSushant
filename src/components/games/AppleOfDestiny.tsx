@@ -1839,9 +1839,8 @@ export function AppleOfDestiny() {
         )}
       </div>
 
-      {/* Tactile Bottom Controls Bar */}
-      <div className="w-full mt-1.5 sm:mt-2.5 flex items-center justify-between sm:justify-end px-1 text-[0.68rem] sm:text-xs text-ink-soft">
-        <span className="sm:hidden font-mono text-[0.65rem] text-ink-soft/80">🏹 Pull back to aim · release</span>
+       {/* Tactile Bottom Controls Bar */}
+      <div className="w-full mt-1.5 sm:mt-2.5 flex items-center justify-end px-1 text-[0.68rem] sm:text-xs text-ink-soft">
         <div className="font-mono text-[0.68rem] sm:text-xs font-bold text-ink">
           RECORD: <span className="text-lav-deep">{bestStreak} STREAK</span>
         </div>

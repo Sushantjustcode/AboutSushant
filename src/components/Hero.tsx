@@ -11,7 +11,49 @@ export function Hero() {
   const root = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
+  const mobileTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { reduced } = useMotion();
+
+  // Clean up mobile auto-reset timer on unmount
+  useEffect(() => {
+    return () => {
+      if (mobileTimerRef.current) clearTimeout(mobileTimerRef.current);
+    };
+  }, []);
+
+  const handlePointerEnter = (e: React.PointerEvent) => {
+    // Desktop hover: only for fine pointer / hover-supported devices (1 play per hover)
+    if (e.pointerType === "mouse" || (typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches)) {
+      setIsHovered(true);
+      sfx.wink();
+    }
+  };
+
+  const handlePointerLeave = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse" || (typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches)) {
+      setIsHovered(false);
+    }
+  };
+
+  const handleAvatarClick = () => {
+    const isMobile =
+      typeof window !== "undefined" &&
+      (!window.matchMedia("(hover: hover)").matches || window.innerWidth < 768);
+
+    if (isMobile) {
+      // Mobile tap: winks and plays sound 1 time per click (rate-limited by sfx.wink)
+      setIsHovered(true);
+      sfx.wink();
+
+      // Return to calm pose after wink finishes
+      if (mobileTimerRef.current) clearTimeout(mobileTimerRef.current);
+      mobileTimerRef.current = setTimeout(() => {
+        setIsHovered(false);
+      }, 1200);
+    } else {
+      setIsHovered((prev) => !prev);
+    }
+  };
 
   // Gentle, soothing tilt on cursor move (fine pointer only, scoped to card for high performance)
   useEffect(() => {
@@ -89,18 +131,8 @@ export function Hero() {
       />
 
       <div className="mx-auto w-full max-w-[1240px] grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-6 sm:gap-8 lg:gap-14 items-center">
-        {/* Block 1: Badges & Headline (Desktop Left Top / Mobile 1st) */}
+        {/* Block 1: Headline (Desktop Left Top / Mobile 1st) */}
         <div className="order-1 lg:col-start-1">
-          <div data-hero-fade className="flex flex-wrap items-center gap-2 sm:gap-2.5 mb-3 sm:mb-5">
-            <span className="eyebrow flex items-center gap-2 px-3 py-1 rounded-full bg-cream/70 border border-ink/10 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-sage-deep" />
-              <span>THE DUAL BENCH</span>
-            </span>
-            <span className="chip !text-[0.72rem] !py-0.5 !px-2.5 bg-lav/20 border border-lav-deep/20 text-ink">
-              🎓 BCA - AI @ Kurukshetra University
-            </span>
-          </div>
-
           <h1
             id="hero-title"
             data-hero-fade
@@ -115,9 +147,9 @@ export function Hero() {
         <div className="order-2 lg:col-start-2 lg:row-span-2 relative flex justify-center lg:justify-end items-center my-1 sm:my-3 lg:my-0">
           <div
             ref={cardRef}
-            onPointerEnter={() => setIsHovered(true)}
-            onPointerLeave={() => setIsHovered(false)}
-            onClick={() => setIsHovered((v) => !v)}
+            onPointerEnter={handlePointerEnter}
+            onPointerLeave={handlePointerLeave}
+            onClick={handleAvatarClick}
             className="relative w-full max-w-[220px] sm:max-w-[280px] lg:max-w-[420px] aspect-square flex items-center justify-center cursor-pointer select-none"
             title="Sushant Chauhan · 3D Art Illustration (Tap/Hover to transform pose)"
           >
