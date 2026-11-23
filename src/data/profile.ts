@@ -89,7 +89,7 @@ export const PROJECTS: Project[] = [
     summary: "High-craft portfolio applications built with React, Tailwind CSS, Lenis, GSAP, and Matter.js. Focuses on tactile skeuomorphic interfaces, physics interactions, and responsive layouts.",
     stack: ["React.js", "Tailwind CSS", "GSAP", "Lenis", "Matter.js", "Web Audio API"],
     points: [
-      "Tactile skeuomorphism: pullable drawers, physical switches, and hanging awards",
+      "Built a lot of on demand personal portfolio using latest libraries and motion designs",
       "Smooth Lenis scrollteller motion synchronized with GSAP ScrollTrigger",
       "Interactive mini games, physics simulations, and always-on synthesized audio",
     ],

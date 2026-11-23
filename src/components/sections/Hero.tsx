@@ -1,28 +1,93 @@
 import { useEffect, useRef, useState } from "react";
 import { PROFILE } from "@/data/profile";
 import { Magnetic } from "@/components/ui/Magnetic";
-import { gsap, useMotion, useScrollScope, smoothScrollTo } from "@/lib/motion";
+import { gsap, useScrollScope, smoothScrollTo } from "@/lib/motion";
 import { downloadResume } from "@/lib/resume";
 import { sfx } from "@/lib/sfx";
 import sushantAvatar1 from "@/assets/sushant_1.webp";
 import sushantAvatar2 from "@/assets/sushant_2.webp";
+import sushantAvatarBlink from "@/assets/sushant_blink.webp";
+import sushantAvatarSmile from "@/assets/sushant_smile.webp";
+
+// Pre-decode all avatar variants immediately so transitions never flicker or lag
+if (typeof window !== "undefined") {
+  [sushantAvatar2, sushantAvatarBlink, sushantAvatarSmile].forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+}
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
-  const mobileTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { reduced } = useMotion();
+  const [isBlinking, setIsBlinking] = useState(false);
+  const [isSmiling, setIsSmiling] = useState(false);
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Clean up mobile auto-reset timer on unmount
+  // Living avatar: frequent crisp blinking + occasional warm smile (always alive)
   useEffect(() => {
+    let blinkTimer: ReturnType<typeof setTimeout>;
+    let smileTimer: ReturnType<typeof setTimeout>;
+    let active = true;
+
+    // Crisp, frequent blinks: every 2.2s to 3.6s, holding shut for 200ms with 30% double-blinks
+    const runBlink = () => {
+      const delay = Math.random() * 1400 + 2200; // 2.2s - 3.6s
+      blinkTimer = setTimeout(() => {
+        if (!active || (typeof document !== "undefined" && document.hidden)) return runBlink();
+
+        setIsBlinking(true);
+        setTimeout(() => {
+          if (!active) return;
+          setIsBlinking(false);
+
+          // 30% chance for an expressive double flutter-blink
+          if (Math.random() < 0.3) {
+            setTimeout(() => {
+              if (!active) return;
+              setIsBlinking(true);
+              setTimeout(() => {
+                if (!active) return;
+                setIsBlinking(false);
+                runBlink();
+              }, 170);
+            }, 90);
+          } else {
+            runBlink();
+          }
+        }, 200);
+      }, delay);
+    };
+
+    // Occasional gentle smile: every 7s to 12s, lasting ~2.6s
+    const runSmile = () => {
+      const delay = Math.random() * 5000 + 7000;
+      smileTimer = setTimeout(() => {
+        if (!active || (typeof document !== "undefined" && document.hidden)) return runSmile();
+        setIsSmiling(true);
+        setTimeout(() => {
+          if (!active) return;
+          setIsSmiling(false);
+          runSmile();
+        }, 2600);
+      }, delay);
+    };
+
+    // First blink triggers after 1.8s so visitor immediately sees the alive character
+    blinkTimer = setTimeout(runBlink, 1800);
+    // First gentle smile after 3.8s
+    smileTimer = setTimeout(runSmile, 3800);
+
     return () => {
-      if (mobileTimerRef.current) clearTimeout(mobileTimerRef.current);
+      active = false;
+      clearTimeout(blinkTimer);
+      clearTimeout(smileTimer);
+      if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
     };
   }, []);
 
   const handlePointerEnter = (e: React.PointerEvent) => {
-    // Desktop hover: only for fine pointer / hover-supported devices (1 play per hover)
     if (e.pointerType === "mouse" || (typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches)) {
       setIsHovered(true);
       sfx.wink();
@@ -36,41 +101,29 @@ export function Hero() {
   };
 
   const handleAvatarClick = () => {
-    const isMobile =
-      typeof window !== "undefined" &&
-      (!window.matchMedia("(hover: hover)").matches || window.innerWidth < 768);
-
-    if (isMobile) {
-      // Mobile tap: winks and plays sound 1 time per click (rate-limited by sfx.wink)
-      setIsHovered(true);
-      sfx.wink();
-
-      // Return to calm pose after wink finishes
-      if (mobileTimerRef.current) clearTimeout(mobileTimerRef.current);
-      mobileTimerRef.current = setTimeout(() => {
-        setIsHovered(false);
-      }, 1200);
-    } else {
-      setIsHovered((prev) => !prev);
-    }
+    setIsHovered(true);
+    sfx.wink();
+    if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    tapTimerRef.current = setTimeout(() => setIsHovered(false), 1100);
   };
 
-  // Gentle, soothing tilt on cursor move (fine pointer only, scoped to card for high performance)
+  // 3D Avatar tracks cursor across the entire hero section with gentle perspective depth
   useEffect(() => {
-    const el = cardRef.current;
-    if (!el || reduced || !window.matchMedia("(pointer: fine)").matches) return;
+    const heroEl = root.current;
+    const cardEl = cardRef.current;
+    if (!heroEl || !cardEl || (typeof window !== "undefined" && !window.matchMedia("(pointer: fine)").matches)) return;
 
     let raf = 0;
     const move = (e: PointerEvent) => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const r = el.getBoundingClientRect();
+        const r = heroEl.getBoundingClientRect();
         const nx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
         const ny = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-        gsap.to(el, {
-          rotationY: nx * 8,
-          rotationX: -ny * 8,
-          duration: 0.6,
+        gsap.to(cardEl, {
+          rotationY: Math.max(-14, Math.min(14, nx * 11)),
+          rotationX: Math.max(-10, Math.min(10, -ny * 8)),
+          duration: 0.65,
           ease: "power2.out",
           transformPerspective: 1000,
         });
@@ -79,22 +132,22 @@ export function Hero() {
 
     const leave = () => {
       cancelAnimationFrame(raf);
-      gsap.to(el, {
+      gsap.to(cardEl, {
         rotationY: 0,
         rotationX: 0,
-        duration: 0.8,
+        duration: 0.9,
         ease: "power2.out",
       });
     };
 
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
+    heroEl.addEventListener("pointermove", move);
+    heroEl.addEventListener("pointerleave", leave);
     return () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
+      heroEl.removeEventListener("pointermove", move);
+      heroEl.removeEventListener("pointerleave", leave);
       cancelAnimationFrame(raf);
     };
-  }, [reduced]);
+  }, []);
 
   useScrollScope(root, () => {
     gsap.from("[data-hero-fade]", {
@@ -153,44 +206,71 @@ export function Hero() {
             className="relative w-full max-w-[220px] sm:max-w-[280px] lg:max-w-[420px] aspect-square flex items-center justify-center cursor-pointer select-none"
             title="Sushant Chauhan · 3D Art Illustration (Tap/Hover to transform pose)"
           >
-            {/* Steady backdrop aura */}
+            {/* Steady backdrop aura with breathing pulse */}
             <div
               aria-hidden
-              className="absolute inset-4 rounded-full blur-[50px] sm:blur-[70px] pointer-events-none"
+              className="absolute inset-4 rounded-full blur-[50px] sm:blur-[70px] pointer-events-none aura-pulse"
               style={{
                 background: "radial-gradient(circle, rgba(236,216,150,0.25) 0%, rgba(189,182,217,0.18) 50%, transparent 75%)",
               }}
             />
 
-            {/* Seamless 3D Character Sculpt Container */}
+            {/* Seamless 3D Character Sculpt Container with organic breathing float */}
             <div
-              className="relative w-full h-full flex items-center justify-center"
+              className="relative w-full h-full flex items-center justify-center avatar-breathe"
               style={{
                 filter: "drop-shadow(0 16px 28px rgba(42, 40, 49, 0.11))",
               }}
             >
-              {/* Variant 1: Calm, confident 3D sculpt developer pose (High-priority LCP) */}
+              {/* Variant 1: Calm, confident base pose (High-priority LCP) */}
               <img
+                data-avatar-layer
                 src={sushantAvatar1}
                 alt="Sushant Chauhan - 3D Art Illustration"
                 width={420}
                 height={420}
                 fetchPriority="high"
                 decoding="async"
-                className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-300 ease-in-out select-none ${isHovered ? "opacity-0" : "opacity-100"
-                  }`}
+                className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
               />
 
-              {/* Variant 2: Playful 3D sculpt with wink */}
+              {/* Variant 2: Warm smiling pose */}
               <img
+                data-avatar-layer
+                src={sushantAvatarSmile}
+                alt="Sushant Chauhan - Smiling 3D Illustration"
+                width={420}
+                height={420}
+                decoding="async"
+                className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-300 ease-in-out select-none ${
+                  isSmiling && !isHovered && !isBlinking ? "opacity-100" : "opacity-0"
+                }`}
+              />
+
+              {/* Variant 3: Crisp, noticeable blinking pose (eyes closed) */}
+              <img
+                data-avatar-layer
+                src={sushantAvatarBlink}
+                alt="Sushant Chauhan - Blinking 3D Illustration"
+                width={420}
+                height={420}
+                decoding="async"
+                className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-50 ease-out select-none ${
+                  isBlinking && !isHovered ? "opacity-100" : "opacity-0"
+                }`}
+              />
+
+              {/* Variant 4: Playful sculpt with wink (hover / mobile tap) */}
+              <img
+                data-avatar-layer
                 src={sushantAvatar2}
                 alt="Sushant Chauhan - Playful 3D Art Illustration"
                 width={420}
                 height={420}
-                loading="lazy"
                 decoding="async"
-                className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-300 ease-in-out select-none ${isHovered ? "opacity-100" : "opacity-0"
-                  }`}
+                className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-200 ease-in-out select-none ${
+                  isHovered ? "opacity-100" : "opacity-0"
+                }`}
               />
             </div>
           </div>

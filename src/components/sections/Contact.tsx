@@ -6,8 +6,6 @@ import { sfx } from "@/lib/sfx";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { ContactForm } from "@/components/ui/ContactForm";
 
-type SocialItem = { id: string; label: string; action: string; href: string; icon: string; tone: string };
-
 export function Contact() {
   const root = useRef<HTMLElement>(null);
   const ballRef = useRef<HTMLDivElement>(null);
@@ -39,25 +37,6 @@ export function Contact() {
   useScrollScope(root, ({ root }) => {
     revealAll(root);
   });
-
-  const socialLinks: SocialItem[] = [
-    {
-      id: "linkedin",
-      label: "LinkedIn",
-      action: "Connect & network",
-      href: CONTACT.linkedin || "https://linkedin.com",
-      icon: "in",
-      tone: "var(--color-blue)",
-    },
-    {
-      id: "github",
-      label: "GitHub",
-      action: "Repositories & code",
-      href: CONTACT.github || "https://github.com",
-      icon: "</>",
-      tone: "var(--color-sage)",
-    },
-  ];
 
   // Performant physics simulation: Only runs RAF loop while ball is in motion
   const rafId = useRef(0);
@@ -136,18 +115,14 @@ export function Contact() {
     p.animating = true;
     p.inAir = true;
 
-    // Punchy kick audio feedback
     sfx.kick();
 
-    // Controlled upward velocity
     p.vy = -7.6 - Math.random() * 0.8;
     p.vx = (Math.random() - 0.5) * 1.8;
     p.vRot = (Math.random() - 0.5) * 16;
 
-    // Start simulation loop if not running
     startLoop();
 
-    // Update kick counter & streak
     setKicks((k) => k + 1);
     setStreak((s) => {
       const next = s + 1;
@@ -179,90 +154,82 @@ export function Contact() {
       }}
     >
       <div className="mx-auto max-w-[1100px]">
-        {/* Responsive Grid: Two-column layout on desktop, clean stack on mobile */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Headline, Bio, Resume & Social Connects */}
-          <div className="lg:col-span-5 flex flex-col justify-between">
-            <div>
-              <p data-reveal className="eyebrow !text-ivory/60 flex items-center gap-2">
-                <span className="led on" aria-hidden /> 07 · Final level · Let's Connect
-              </p>
-
-              <h2 id="contact-title" data-reveal className="font-display text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.94] tracking-tighter font-semibold mt-4">
-                Let's build
-                <br />
-                <em className="font-light text-lav">something great.</em>
-              </h2>
-
-              <p data-reveal className="mt-5 text-ivory/75 text-base sm:text-lg leading-relaxed">
-                Open to opportunities in full-stack MERN development, internships, and game / 3D environment art. Collaborations and conversations are always welcome.
-              </p>
-
-              <div data-reveal className="mt-6 sm:mt-7 flex items-center gap-4">
-                <Magnetic>
-                  <button
-                    className="key key-butter !text-sm sm:!text-base !px-6 !py-3"
-                    onClick={() => {
-                      sfx.win();
-                      downloadResume();
-                    }}
-                  >
-                    <span aria-hidden>▶</span> Download Résumé
-                  </button>
-                </Magnetic>
-              </div>
+        {/* Two-column layout: Left details & Right form */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+          {/* Left Column: Natural Badge, Title, Resume & Direct Socials */}
+          <div className="lg:col-span-5 flex flex-col justify-center">
+            {/* Small Natural Available for work badge */}
+            <div data-reveal className="mb-4">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono text-ivory/80 bg-ivory/[0.08] border border-ivory/15">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                Available for work
+              </span>
             </div>
 
-            {/* Direct Profiles (LinkedIn & GitHub) */}
-            <div data-reveal className="mt-8 pt-6 sm:pt-8 border-t border-ivory/15">
-              <span className="eyebrow !text-ivory/50 block mb-3">Direct Profiles</span>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-                {socialLinks.map((c) => (
-                  <li key={c.id}>
-                    <a
-                      href={c.href}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      onClick={() => sfx.click()}
-                      className="group flex items-center justify-between gap-3 sm:gap-4 rounded-xl p-3.5 sm:p-4 border border-ivory/15 bg-ivory/[0.06] backdrop-blur-sm transition-all duration-200 hover:bg-ivory/[0.12] hover:-translate-y-0.5 shadow-xs"
-                    >
-                      <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                        <span
-                          aria-hidden
-                          className="w-10 h-10 rounded-xl grid place-items-center font-mono font-bold text-ink shrink-0 plastic text-base shadow-xs"
-                          style={{ ["--tone" as string]: c.tone }}
-                        >
-                          {c.icon}
-                        </span>
-                        <div className="min-w-0 text-left">
-                          <span className="block font-display text-base font-semibold text-ivory group-hover:text-lav transition-colors">
-                            {c.label}
-                          </span>
-                          <span className="block text-xs text-ivory/60 font-medium truncate">
-                            {c.action}
-                          </span>
-                        </div>
-                      </div>
-                      <span
-                        aria-hidden
-                        className="text-ivory/40 group-hover:text-ivory group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all text-lg shrink-0"
-                      >
-                        ↗
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+            <h2 id="contact-title" data-reveal className="font-display text-[clamp(2.4rem,6vw,5.2rem)] leading-[0.94] tracking-tighter font-semibold">
+              Let's build
+              <br />
+              <em className="font-light text-lav">something great.</em>
+            </h2>
+
+            <p data-reveal className="mt-4 sm:mt-5 text-ivory/75 text-base sm:text-lg leading-relaxed">
+              Open to opportunities in full-stack MERN development, internships, and game / 3D environment art. Collaborations and conversations are always welcome.
+            </p>
+
+            {/* Download Résumé Button */}
+            <div data-reveal className="mt-6 flex items-center gap-4">
+              <Magnetic>
+                <button
+                  type="button"
+                  className="key key-butter !text-sm sm:!text-base !px-6 !py-3 font-semibold"
+                  onClick={() => {
+                    sfx.win();
+                    downloadResume();
+                  }}
+                >
+                  <span aria-hidden>↓</span> Download Résumé
+                </button>
+              </Magnetic>
+            </div>
+
+            {/* Social Links */}
+            <div data-reveal className="mt-8 pt-6 border-t border-ivory/15">
+              <span className="eyebrow !text-ivory/50 block mb-3">Connect</span>
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href={CONTACT.linkedin || "https://linkedin.com"}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  onClick={() => sfx.click()}
+                  className="key key-sm !px-4 !py-2.5 !text-xs sm:!text-sm flex items-center gap-2"
+                >
+                  <span className="font-mono font-bold text-lav-deep">in</span>
+                  <span>LinkedIn</span>
+                  <span aria-hidden className="text-ivory/50 text-xs">↗</span>
+                </a>
+
+                <a
+                  href={CONTACT.github || "https://github.com"}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  onClick={() => sfx.click()}
+                  className="key key-sm !px-4 !py-2.5 !text-xs sm:!text-sm flex items-center gap-2"
+                >
+                  <span className="font-mono font-bold text-sage-deep">&lt;/&gt;</span>
+                  <span>GitHub</span>
+                  <span aria-hidden className="text-ivory/50 text-xs">↗</span>
+                </a>
+              </div>
             </div>
           </div>
 
-          {/* Right Column: Working EmailJS Form */}
+          {/* Right Column: Contact Form */}
           <div className="lg:col-span-7" data-reveal>
             <ContactForm />
           </div>
         </div>
 
-        {/* Clean, Responsive Footer Bar */}
+        {/* Clean Footer Bar */}
         <div className="mt-12 sm:mt-16 pt-6 sm:pt-8 border-t border-ivory/15 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 text-sm text-ivory/70">
           {/* Signature */}
           <div className="flex items-center gap-4">

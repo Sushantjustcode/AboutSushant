@@ -242,6 +242,29 @@ const clawHowl = () =>
     })
   );
 
+const doorHowl = () =>
+  getSound("door", () =>
+    new Howl({
+      src: [
+        createWavUri(22050, 0.48, (t) => {
+          // Soft mechanical latch click
+          if (t < 0.05) {
+            const clickEnv = Math.exp(-t * 110);
+            return Math.sin(2 * Math.PI * 680 * t) * clickEnv * 0.6;
+          }
+          // Smooth wooden swing acoustic resonance
+          const t2 = t - 0.05;
+          const tone = Math.sin(2 * Math.PI * 170 * t2) * 0.4;
+          const warm = Math.sin(2 * Math.PI * 340 * t2) * 0.2;
+          const breath = (Math.random() * 2 - 1) * 0.05;
+          const env = Math.exp(-t2 * 6.0);
+          return (tone + warm + breath) * env;
+        }),
+      ],
+      volume: 0.85,
+    })
+  );
+
 const winkHowl = () =>
   getSound("wink", () =>
     new Howl({
@@ -312,6 +335,11 @@ export const sfx = {
   drawer(_open = true) {
     try {
       drawerHowl()?.play();
+    } catch { }
+  },
+  door() {
+    try {
+      doorHowl()?.play();
     } catch { }
   },
   win() {
