@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Host
+Host: https://sushantjustcode.in
+
+# Sitemaps
+Sitemap: https://sushantjustcode.in/sitemap.xml

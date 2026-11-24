@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { MotionProvider } from "@/lib/motion";
 import {
   Nav,
@@ -10,8 +11,24 @@ import {
   Games,
   Contact,
 } from "@/components";
+import { AboutSushant } from "@/components/pages/AboutSushant";
 
 export default function App() {
+  const [currentPath, setCurrentPath] = useState(() =>
+    typeof window !== "undefined" ? window.location.pathname.replace(/\/$/, "") : ""
+  );
+
+  useEffect(() => {
+    const handleLocationChange = () => {
+      setCurrentPath(window.location.pathname.replace(/\/$/, ""));
+    };
+
+    window.addEventListener("popstate", handleLocationChange);
+    return () => window.removeEventListener("popstate", handleLocationChange);
+  }, []);
+
+  const isAboutPage = currentPath === "/about-sushant";
+
   return (
     <MotionProvider>
       <div
@@ -23,16 +40,24 @@ export default function App() {
         }}
       />
       <Nav />
-      <main id="main">
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Path />
-        <Awards />
-        <Games />
-      </main>
-      <Contact />
+      {isAboutPage ? (
+        <main id="main">
+          <AboutSushant />
+        </main>
+      ) : (
+        <>
+          <main id="main">
+            <Hero />
+            <About />
+            <Skills />
+            <Projects />
+            <Path />
+            <Awards />
+            <Games />
+          </main>
+          <Contact />
+        </>
+      )}
     </MotionProvider>
   );
 }

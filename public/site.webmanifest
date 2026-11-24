@@ -1,0 +1,21 @@
+{
+  "name": "Sushant | Official Website & Portfolio",
+  "short_name": "Sushant",
+  "description": "Official website, biography, and portfolio of Sushant — Full-Stack MERN Developer and Game & 3D Environment Designer.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4ecdc",
+  "theme_color": "#f4ecdc",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/sushant.webp",
+      "sizes": "1024x1024",
+      "type": "image/webp"
+    }
+  ]
+}

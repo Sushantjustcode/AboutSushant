@@ -5,7 +5,7 @@
  */
 
 export const PROFILE = {
-  name: "Sushant Chauhan",
+  name: "Sushant",
   roles: ["Full-Stack MERN Developer", "Game & 3D Environment Designer"],
   degree: "BCA — Artificial Intelligence (BCA - AI)",
   university: "Kurukshetra University (KUK)",

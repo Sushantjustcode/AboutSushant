@@ -30,7 +30,7 @@ export function downloadResume() {
   if (RESUME_URL) {
     const a = document.createElement("a");
     a.href = RESUME_URL;
-    a.download = "Sushant_Chauhan_Resume.pdf";
+    a.download = "Sushant_Resume.pdf";
     a.rel = "noopener";
     document.body.appendChild(a);
     a.click();
@@ -41,7 +41,7 @@ export function downloadResume() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "Sushant_Chauhan_Resume.html";
+  a.download = "Sushant_Resume.html";
   document.body.appendChild(a);
   a.click();
   a.remove();

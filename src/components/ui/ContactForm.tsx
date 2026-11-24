@@ -62,7 +62,7 @@ export function ContactForm() {
             reply_to: formData.email,
             topic: formData.topic,
             message: formData.message,
-            to_name: "Sushant Chauhan",
+            to_name: "Sushant",
           },
           publicKey
         );

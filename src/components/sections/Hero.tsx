@@ -191,6 +191,9 @@ export function Hero() {
             data-hero-fade
             className="font-display font-semibold leading-[0.98] sm:leading-[0.94] tracking-tight text-[clamp(2.3rem,6.5vw,5.4rem)] text-ink"
           >
+            <span className="block font-mono text-xs sm:text-sm tracking-[0.2em] uppercase font-bold text-ink-soft/80 mb-3 sm:mb-4">
+              Official Portfolio · Sushant
+            </span>
             Building with craft, <br />
             <span className="italic font-light text-lav-deep">shaping quiet worlds.</span>
           </h1>
@@ -204,7 +207,7 @@ export function Hero() {
             onPointerLeave={handlePointerLeave}
             onClick={handleAvatarClick}
             className="relative w-full max-w-[220px] sm:max-w-[280px] lg:max-w-[420px] aspect-square flex items-center justify-center cursor-pointer select-none"
-            title="Sushant Chauhan · 3D Art Illustration (Tap/Hover to transform pose)"
+            title="Sushant · 3D Art Illustration (Tap/Hover to transform pose)"
           >
             {/* Steady backdrop aura with breathing pulse */}
             <div
@@ -226,7 +229,7 @@ export function Hero() {
               <img
                 data-avatar-layer
                 src={sushantAvatar1}
-                alt="Sushant Chauhan - 3D Art Illustration"
+                alt="Sushant - 3D Art Illustration"
                 width={420}
                 height={420}
                 fetchPriority="high"
@@ -238,7 +241,7 @@ export function Hero() {
               <img
                 data-avatar-layer
                 src={sushantAvatarSmile}
-                alt="Sushant Chauhan - Smiling 3D Illustration"
+                alt="Sushant - Smiling 3D Illustration"
                 width={420}
                 height={420}
                 decoding="async"
@@ -251,7 +254,7 @@ export function Hero() {
               <img
                 data-avatar-layer
                 src={sushantAvatarBlink}
-                alt="Sushant Chauhan - Blinking 3D Illustration"
+                alt="Sushant - Blinking 3D Illustration"
                 width={420}
                 height={420}
                 decoding="async"
@@ -264,7 +267,7 @@ export function Hero() {
               <img
                 data-avatar-layer
                 src={sushantAvatar2}
-                alt="Sushant Chauhan - Playful 3D Art Illustration"
+                alt="Sushant - Playful 3D Art Illustration"
                 width={420}
                 height={420}
                 decoding="async"
@@ -282,7 +285,7 @@ export function Hero() {
             data-hero-fade
             className="text-[0.98rem] sm:text-[1.12rem] leading-relaxed text-ink-soft font-normal max-w-[34rem]"
           >
-            Hi, I'm <strong className="text-ink font-semibold">{PROFILE.name}</strong>. Doing BCA - AI from KUK University. I design full-stack MERN applications at one bench and build atmospheric game environments and 3D assets at the other.
+            Hi, I'm <strong className="text-ink font-semibold">{PROFILE.name}</strong>. Full-Stack MERN Developer and Game & 3D Environment Designer pursuing BCA in Artificial Intelligence at Kurukshetra University. I design web applications at one bench and build atmospheric 3D environments at the other.
           </p>
 
           {/* Simple, peaceful tag row without click sound or hover bounce */}

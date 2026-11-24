@@ -1,18 +1,83 @@
 import { Howl, Howler } from "howler";
 
-// Enable automatic audio unlocking on user interaction across all browsers
+// Seamless zero-popup audio unlock on first interaction (scroll, touch, tap, key, or pointer)
 if (typeof window !== "undefined") {
   Howler.autoUnlock = true;
   Howler.volume(0.85);
 
-  // Auto-suspend WebAudio when page is in background to save battery & CPU
+  const unlockEvents: (keyof WindowEventMap)[] = [
+    "touchstart",
+    "touchend",
+    "pointerdown",
+    "mousedown",
+    "keydown",
+    "click",
+    "scroll",
+    "wheel",
+  ];
+
+  let unlocked = false;
+
+  const unlockAudio = () => {
+    if (unlocked) return;
+    try {
+      // Re-instantiate if context was closed or invalid
+      if (Howler.ctx && Howler.ctx.state === "closed") {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx) {
+          try {
+            Howler.ctx = new AudioCtx();
+          } catch { }
+        }
+      }
+
+      // Resume suspended context safely without throwing
+      if (Howler.ctx && Howler.ctx.state === "suspended") {
+        Howler.ctx.resume().catch(() => {});
+      }
+
+      // Silent micro-buffer to satisfy WebKit / iOS / Chrome audio authorization
+      if (Howler.ctx && Howler.ctx.state === "running") {
+        try {
+          const buf = Howler.ctx.createBuffer(1, 1, 22050);
+          const src = Howler.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(Howler.ctx.destination);
+          src.start(0);
+        } catch { }
+      }
+
+      unlocked = true;
+    } catch { }
+
+    // Remove unlock listeners once triggered
+    unlockEvents.forEach((evt) => {
+      window.removeEventListener(evt, unlockAudio, { capture: true } as EventListenerOptions);
+      document.removeEventListener(evt, unlockAudio, { capture: true } as EventListenerOptions);
+    });
+  };
+
+  // Attach passive capture listeners for instant response to very first user action
+  unlockEvents.forEach((evt) => {
+    window.addEventListener(evt, unlockAudio, { capture: true, passive: true });
+    document.addEventListener(evt, unlockAudio, { capture: true, passive: true });
+  });
+
+  // Auto-suspend / resume WebAudio safely on visibility change without throwing on closed contexts
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", () => {
       try {
+        if (!Howler.ctx || Howler.ctx.state === "closed") return;
         if (document.hidden) {
-          Howler.ctx?.suspend?.();
+          if (Howler.ctx.state === "running") {
+            Howler.ctx.suspend().catch(() => {});
+          }
         } else {
-          Howler.ctx?.resume?.();
+          if (Howler.ctx.state === "suspended") {
+            Howler.ctx.resume().catch(() => {});
+          }
         }
       } catch { }
     });
@@ -292,6 +357,31 @@ const winkHowl = () =>
 
 let lastWinkTime = 0;
 
+function safePlay(getHowl: () => Howl | null, onBeforePlay?: (h: Howl) => void) {
+  try {
+    if (typeof window === "undefined") return;
+    if (Howler.ctx) {
+      if (Howler.ctx.state === "closed") {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx) {
+          try {
+            Howler.ctx = new AudioCtx();
+          } catch { }
+        }
+      } else if (Howler.ctx.state === "suspended") {
+        Howler.ctx.resume().catch(() => {});
+      }
+    }
+    const h = getHowl();
+    if (h) {
+      if (onBeforePlay) onBeforePlay(h);
+      h.play();
+    }
+  } catch { }
+}
+
 export const sfx = {
   wink() {
     try {
@@ -300,76 +390,46 @@ export const sfx = {
         return; // Rate limiter: prevents spam within 650ms
       }
       lastWinkTime = now;
-      const h = winkHowl();
-      if (h) {
-        h.stop();
-        h.play();
-      }
+      safePlay(winkHowl, (h) => h.stop());
     } catch { }
   },
   click() {
-    try {
-      clickHowl()?.play();
-    } catch { }
+    safePlay(clickHowl);
   },
   flip(_on?: boolean) {
-    try {
-      flipHowl()?.play();
-    } catch { }
+    safePlay(flipHowl);
   },
   coin() {
-    try {
-      coinHowl()?.play();
-    } catch { }
+    safePlay(coinHowl);
   },
   kick() {
-    try {
-      kickHowl()?.play();
-    } catch { }
+    safePlay(kickHowl);
   },
   thud() {
-    try {
-      thudHowl()?.play();
-    } catch { }
+    safePlay(thudHowl);
   },
   drawer(_open = true) {
-    try {
-      drawerHowl()?.play();
-    } catch { }
+    safePlay(drawerHowl);
   },
   door() {
-    try {
-      doorHowl()?.play();
-    } catch { }
+    safePlay(doorHowl);
   },
   win() {
-    try {
-      winHowl()?.play();
-    } catch { }
+    safePlay(winHowl);
   },
   bad() {
-    try {
-      badHowl()?.play();
-    } catch { }
+    safePlay(badHowl);
   },
   pop() {
-    try {
-      popHowl()?.play();
-    } catch { }
+    safePlay(popHowl);
   },
   claw() {
-    try {
-      clawHowl()?.play();
-    } catch { }
+    safePlay(clawHowl);
   },
   jump() {
-    try {
-      coinHowl()?.play();
-    } catch { }
+    safePlay(coinHowl);
   },
   tone(_f?: number, _d?: number, _type?: string, _gain?: number) {
-    try {
-      clickHowl()?.play();
-    } catch { }
+    safePlay(clickHowl);
   },
 };

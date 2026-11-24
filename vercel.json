@@ -1,0 +1,55 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/robots.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/about-sushant",
+      "destination": "/about-sushant/index.html"
+    },
+    {
+      "source": "/about-sushant/",
+      "destination": "/about-sushant/index.html"
+    },
+    {
+      "source": "/((?!assets/|about-sushant|sitemap.xml|robots.txt|sushant.webp|favicon.svg|site.webmanifest).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -11,14 +11,21 @@ class SoundEngine {
   public enabled = true;
 
   private getCtx(): AudioContext | null {
-    if (!this.ctx && typeof window !== "undefined") {
+    if ((!this.ctx || this.ctx.state === "closed") && typeof window !== "undefined") {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
-        this.ctx = new AudioCtx();
+        try {
+          this.ctx = new AudioCtx();
+        } catch {
+          this.ctx = null;
+        }
       }
     }
     if (this.ctx && this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
+    }
+    if (this.ctx && this.ctx.state === "closed") {
+      return null;
     }
     return this.ctx;
   }
