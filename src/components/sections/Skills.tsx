@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { SKILLS } from "@/data/profile";
-import { revealAll, useScrollScope, gsap } from "@/lib/motion";
+import { revealAll, useScrollScope } from "@/lib/motion";
 import { sfx } from "@/lib/sfx";
 import { SectionHead } from "@/components/ui/Iso";
 
@@ -8,8 +8,9 @@ export function Skills() {
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
 
-  useScrollScope(root, ({ root }) => {
-    revealAll(root);
+  useScrollScope(root, ({ desktop, root, gsap }) => {
+    if (!desktop) return;
+    revealAll(root, "[data-reveal]", gsap);
     gsap.from("[data-drawer]", {
       y: 40,
       opacity: 0,

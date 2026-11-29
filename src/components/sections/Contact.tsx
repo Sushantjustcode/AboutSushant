@@ -197,6 +197,28 @@ export function Contact() {
               <span className="eyebrow !text-ivory/50 block mb-3">Connect</span>
               <div className="flex flex-wrap gap-3">
                 <a
+                  href={`mailto:${CONTACT.email}`}
+                  onClick={() => sfx.click()}
+                  className="key key-sm !px-4 !py-2.5 !text-xs sm:!text-sm flex items-center gap-2"
+                  title="Send direct email"
+                >
+                  <span className="text-sm">✉</span>
+                  <span>{CONTACT.email}</span>
+                </a>
+
+                <a
+                  href={CONTACT.github || "https://github.com/Sushantjustcode"}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  onClick={() => sfx.click()}
+                  className="key key-sm !px-4 !py-2.5 !text-xs sm:!text-sm flex items-center gap-2"
+                >
+                  <span className="font-mono font-bold text-sage-deep">&lt;/&gt;</span>
+                  <span>GitHub</span>
+                  <span aria-hidden className="text-ivory/50 text-xs">↗</span>
+                </a>
+
+                <a
                   href={CONTACT.linkedin || "https://linkedin.com"}
                   target="_blank"
                   rel="noreferrer noopener"
@@ -205,18 +227,6 @@ export function Contact() {
                 >
                   <span className="font-mono font-bold text-lav-deep">in</span>
                   <span>LinkedIn</span>
-                  <span aria-hidden className="text-ivory/50 text-xs">↗</span>
-                </a>
-
-                <a
-                  href={CONTACT.github || "https://github.com"}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  onClick={() => sfx.click()}
-                  className="key key-sm !px-4 !py-2.5 !text-xs sm:!text-sm flex items-center gap-2"
-                >
-                  <span className="font-mono font-bold text-sage-deep">&lt;/&gt;</span>
-                  <span>GitHub</span>
                   <span aria-hidden className="text-ivory/50 text-xs">↗</span>
                 </a>
               </div>
@@ -233,8 +243,14 @@ export function Contact() {
         <div className="mt-12 sm:mt-16 pt-6 sm:pt-8 border-t border-ivory/15 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 text-sm text-ivory/70">
           {/* Signature */}
           <div className="flex items-center gap-4">
-            <span className="font-display text-lg sm:text-xl tracking-tight text-ivory/80 font-medium">
-              sushant
+            <span
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent("trigger-konami"));
+              }}
+              className="font-display text-lg sm:text-xl tracking-tight text-ivory/80 font-medium cursor-pointer hover:text-lav transition-colors"
+              title="Tap for a secret retro surprise!"
+            >
+              sushant ✨
             </span>
           </div>
 

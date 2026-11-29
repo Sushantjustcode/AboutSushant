@@ -35,6 +35,10 @@ html {
   scroll-padding-top: 5rem;
 }
 
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
 html.lenis,
 html.lenis body {
   height: auto;
@@ -194,6 +198,23 @@ body::before {
   font-size: 0.78rem;
   --depth: 3px;
   border-radius: 10px;
+}
+
+@media (pointer: coarse) {
+  .key {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .key-sm {
+    min-height: 40px;
+  }
+}
+
+/* Safe-area insets for notched devices */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .key-lav {
@@ -453,10 +474,23 @@ body::before {
   will-change: transform;
 }
 
-/* ---------- Performance Containment & Accessibility ---------- */
+/* ---------- Performance Containment & Modern Viewport Rendering ---------- */
+#about,
+#skills,
+#projects,
+#path,
+#awards,
 #play,
-#awards {
-  contain: layout paint;
+#contact {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 750px;
+}
+
+@media (max-width: 899px), (pointer: coarse) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

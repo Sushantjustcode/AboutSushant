@@ -63,7 +63,7 @@ export function AboutSushant() {
             </h1>
 
             <p className="font-sans text-base sm:text-lg text-ink-soft mt-2 leading-relaxed">
-              Full-Stack MERN Developer and level designer &amp; 3D Environment artist pursuing BCA in Artificial Intelligence at Kurukshetra University.
+              Full-Stack MERN Developer, Level Designer, and 3D Environment Artist pursuing BCA in Artificial Intelligence at Kurukshetra University.
             </p>
 
             {/* Quick Actions */}

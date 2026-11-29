@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { SectionHead } from "@/components/ui/Iso";
-import { gsap, revealAll, useScrollScope } from "@/lib/motion";
+import { revealAll, useScrollScope } from "@/lib/motion";
 import { sfx } from "@/lib/sfx";
 
 const TowerStack = lazy(() => import("@/components/games/TowerStack").then((m) => ({ default: m.TowerStack })));
@@ -9,8 +9,8 @@ const Puzzle = lazy(() => import("@/components/games/Puzzle").then((m) => ({ def
 
 const CARTS = [
   { id: "stack", n: "01", name: "Tower Stack", kind: "Precision Stack", tone: "var(--color-sage)" },
-  { id: "destiny", n: "02", name: "Apple Destiny", kind: "Spear Physics", tone: "var(--color-butter)" },
-  { id: "mend", n: "03", name: "Circuit Mend", kind: "Puzzle", tone: "var(--color-peach)" },
+  { id: "destiny", n: "02", name: "Apple Destiny", kind: "Spear Physics", tone: "var(--color-peach)" },
+  { id: "mend", n: "03", name: "Circuit Mend", kind: "Puzzle", tone: "var(--color-lav)" },
 ] as const;
 
 export function Games() {
@@ -18,6 +18,24 @@ export function Games() {
   const consoleRef = useRef<HTMLDivElement>(null);
   const [cart, setCart] = useState<(typeof CARTS)[number]["id"]>("stack");
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isNearViewport, setIsNearViewport] = useState(false);
+
+  // Lazy-mount mini-game canvas only when Pocket Lab is within 500px of viewport
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsNearViewport(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "500px 0px 500px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const toggleFullscreen = () => {
     sfx.click();
@@ -26,17 +44,17 @@ export function Games() {
       try {
         if (consoleRef.current && !document.fullscreenElement) {
           if (consoleRef.current.requestFullscreen) {
-            consoleRef.current.requestFullscreen().catch(() => {});
+            consoleRef.current.requestFullscreen().catch(() => { });
           }
         }
-      } catch {}
+      } catch { }
     } else {
       setIsFullscreen(false);
       try {
         if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
+          document.exitFullscreen().catch(() => { });
         }
-      } catch {}
+      } catch { }
     }
   };
 
@@ -51,9 +69,9 @@ export function Games() {
         setIsFullscreen(false);
         try {
           if (document.fullscreenElement) {
-            document.exitFullscreen().catch(() => {});
+            document.exitFullscreen().catch(() => { });
           }
-        } catch {}
+        } catch { }
       }
     };
     document.addEventListener("fullscreenchange", handleFsChange);
@@ -75,8 +93,9 @@ export function Games() {
     }
   }, [isFullscreen]);
 
-  useScrollScope(root, ({ root }) => {
-    revealAll(root);
+  useScrollScope(root, ({ root, desktop, gsap }) => {
+    if (!desktop) return;
+    revealAll(root, "[data-reveal]", gsap);
     gsap.from("[data-console]", {
       y: 80,
       rotationX: 14,
@@ -118,9 +137,8 @@ export function Games() {
                     setCart(c.id);
                     sfx.click();
                   }}
-                  className={`key !items-start !flex-col !gap-0 text-left !px-3.5 sm:!px-4 !py-2 sm:!py-2.5 transition-all duration-150 ${
-                    cart === c.id ? "scale-[1.02] shadow-sm" : "opacity-80"
-                  }`}
+                  className={`key !items-start !flex-col !gap-0 text-left !px-3.5 sm:!px-4 !py-2 sm:!py-2.5 transition-all duration-150 ${cart === c.id ? "scale-[1.02] shadow-sm" : "opacity-80"
+                    }`}
                   style={{ ["--tone" as string]: cart === c.id ? c.tone : "var(--color-paper)" }}
                 >
                   <span className="font-mono text-[0.62rem] opacity-60">CART {c.n}</span>
@@ -163,18 +181,17 @@ export function Games() {
           {/* Screen Console Frame */}
           <div
             ref={consoleRef}
-            className={`transition-all duration-300 ${
-              isFullscreen
+            className={`transition-all duration-300 ${isFullscreen
                 ? "fixed inset-0 z-[9999] bg-[#1a1824]/98 backdrop-blur-md p-2.5 sm:p-5 md:p-8 flex flex-col justify-center items-center overflow-y-auto"
                 : "rounded-[20px] sm:rounded-[24px] p-1.5 sm:p-4"
-            }`}
+              }`}
             style={
               isFullscreen
                 ? { background: "#1b1926" }
                 : {
-                    background: "#2e2b38",
-                    boxShadow: "inset 0 4px 12px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.5)",
-                  }
+                  background: "#2e2b38",
+                  boxShadow: "inset 0 4px 12px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.5)",
+                }
             }
           >
             {/* Top Bar when in Fullscreen */}
@@ -198,11 +215,10 @@ export function Games() {
                           setCart(c.id);
                           sfx.click();
                         }}
-                        className={`px-2.5 py-1 rounded-lg text-[0.68rem] font-mono transition-colors ${
-                          cart === c.id
+                        className={`px-2.5 py-1 rounded-lg text-[0.68rem] font-mono transition-colors ${cart === c.id
                             ? "bg-white text-ink font-bold shadow-sm"
                             : "bg-white/10 text-white/80 hover:bg-white/20"
-                        }`}
+                          }`}
                       >
                         {c.name}
                       </button>
@@ -226,11 +242,10 @@ export function Games() {
               id="game-panel"
               role="tabpanel"
               aria-labelledby={`tab-${cart}`}
-              className={`rounded-xl sm:rounded-2xl p-1.5 sm:p-5 md:p-6 bg-paper flex flex-col justify-center shadow-inner overflow-hidden transition-all duration-300 ${
-                isFullscreen
+              className={`rounded-xl sm:rounded-2xl p-1.5 sm:p-5 md:p-6 bg-paper flex flex-col justify-center shadow-inner overflow-hidden transition-all duration-300 ${isFullscreen
                   ? "w-full max-w-[960px] max-h-[90vh] sm:max-h-[86vh] flex-1 border-2 border-white/25 shadow-2xl overflow-y-auto"
                   : "min-h-[360px] sm:min-h-[420px]"
-              }`}
+                }`}
               style={{ boxShadow: "inset 0 0 0 1px rgba(42,40,49,.1)" }}
             >
               <Suspense
@@ -241,9 +256,9 @@ export function Games() {
                   </div>
                 }
               >
-                {cart === "stack" && <TowerStack />}
-                {cart === "destiny" && <AppleOfDestiny />}
-                {cart === "mend" && <Puzzle />}
+                {isNearViewport && cart === "stack" && <TowerStack />}
+                {isNearViewport && cart === "destiny" && <AppleOfDestiny />}
+                {isNearViewport && cart === "mend" && <Puzzle />}
               </Suspense>
             </div>
           </div>

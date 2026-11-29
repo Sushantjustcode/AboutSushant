@@ -1,13 +1,15 @@
 import { useRef } from "react";
 import { EXPERIENCE } from "@/data/profile";
-import { gsap, revealAll, useScrollScope } from "@/lib/motion";
+import { revealAll, useScrollScope } from "@/lib/motion";
 import { SectionHead } from "@/components/ui/Iso";
 
 export function Path() {
   const root = useRef<HTMLElement>(null);
 
-  useScrollScope(root, ({ desktop, root }) => {
-    revealAll(root, "[data-reveal]");
+  useScrollScope(root, ({ desktop, root, gsap }) => {
+    if (!desktop) return;
+
+    revealAll(root, "[data-reveal]", gsap);
 
     if (desktop) {
       // Desktop view only: Timeline path draws itself on scroll scrubbing
@@ -16,14 +18,14 @@ export function Path() {
         { scaleY: 0 },
         { scaleY: 1, ease: "none", scrollTrigger: { trigger: "[data-timeline]", start: "top 70%", end: "bottom 60%", scrub: 0.5 } }
       );
-      gsap.utils.toArray<HTMLElement>("[data-node]", root).forEach((n) => {
+      (gsap.utils.toArray("[data-node]", root) as HTMLElement[]).forEach((n: HTMLElement) => {
         gsap.fromTo(
           n,
           { scale: 0.4, backgroundColor: "#cfc8ba" },
           { scale: 1, backgroundColor: "#2a2831", duration: 0.4, ease: "back.out(3)", scrollTrigger: { trigger: n, start: "top 68%", toggleActions: "play none none reverse" } }
         );
       });
-      gsap.utils.toArray<HTMLElement>("[data-ticket]", root).forEach((t, i) => {
+      (gsap.utils.toArray("[data-ticket]", root) as HTMLElement[]).forEach((t: HTMLElement, i: number) => {
         gsap.from(t, {
           x: (i % 2 ? 1 : -1) * 60,
           opacity: 0,
@@ -36,7 +38,7 @@ export function Path() {
     } else {
       // Mobile view: Clean entrance animations without touch scroll scrub
       gsap.set("[data-line]", { scaleY: 1 });
-      gsap.utils.toArray<HTMLElement>("[data-ticket]", root).forEach((t) => {
+      (gsap.utils.toArray("[data-ticket]", root) as HTMLElement[]).forEach((t: HTMLElement) => {
         gsap.fromTo(
           t,
           { y: 24, opacity: 0 },

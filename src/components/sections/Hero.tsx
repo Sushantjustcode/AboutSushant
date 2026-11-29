@@ -1,21 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { PROFILE } from "@/data/profile";
 import { Magnetic } from "@/components/ui/Magnetic";
-import { gsap, useScrollScope, smoothScrollTo } from "@/lib/motion";
+import { useScrollScope, smoothScrollTo } from "@/lib/motion";
 import { downloadResume } from "@/lib/resume";
 import { sfx } from "@/lib/sfx";
-import sushantAvatar1 from "@/assets/sushant_1.webp";
 import sushantAvatar2 from "@/assets/sushant_2.webp";
 import sushantAvatarBlink from "@/assets/sushant_blink.webp";
 import sushantAvatarSmile from "@/assets/sushant_smile.webp";
-
-// Pre-decode all avatar variants immediately so transitions never flicker or lag
-if (typeof window !== "undefined") {
-  [sushantAvatar2, sushantAvatarBlink, sushantAvatarSmile].forEach((src) => {
-    const img = new Image();
-    img.src = src;
-  });
-}
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -23,7 +14,25 @@ export function Hero() {
   const [isHovered, setIsHovered] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const [isSmiling, setIsSmiling] = useState(false);
+  const [enableSecondary, setEnableSecondary] = useState(false);
   const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Defer pre-decoding secondary avatar poses until after the initial render/LCP paint
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const idleId = (window.requestIdleCallback || window.setTimeout)(() => {
+      setEnableSecondary(true);
+      [sushantAvatar2, sushantAvatarBlink, sushantAvatarSmile].forEach((src) => {
+        const img = new Image();
+        img.src = src;
+      });
+    }, { timeout: 1200 });
+
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idleId as number);
+      else clearTimeout(idleId);
+    };
+  }, []);
 
   // Living avatar: frequent crisp blinking + occasional warm smile (always alive)
   useEffect(() => {
@@ -120,24 +129,15 @@ export function Hero() {
         const r = heroEl.getBoundingClientRect();
         const nx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
         const ny = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-        gsap.to(cardEl, {
-          rotationY: Math.max(-14, Math.min(14, nx * 11)),
-          rotationX: Math.max(-10, Math.min(10, -ny * 8)),
-          duration: 0.65,
-          ease: "power2.out",
-          transformPerspective: 1000,
-        });
+        const rotY = Math.max(-14, Math.min(14, nx * 11));
+        const rotX = Math.max(-10, Math.min(10, -ny * 8));
+        cardEl.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
       });
     };
 
     const leave = () => {
       cancelAnimationFrame(raf);
-      gsap.to(cardEl, {
-        rotationY: 0,
-        rotationX: 0,
-        duration: 0.9,
-        ease: "power2.out",
-      });
+      cardEl.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
     };
 
     heroEl.addEventListener("pointermove", move);
@@ -149,7 +149,7 @@ export function Hero() {
     };
   }, []);
 
-  useScrollScope(root, () => {
+  useScrollScope(root, ({ gsap }) => {
     gsap.from("[data-hero-fade]", {
       y: 28,
       opacity: 0,
@@ -199,14 +199,14 @@ export function Hero() {
           </h1>
         </div>
 
-        {/* Block 2: Standalone Skeuomorph 3D Art Illustration (Desktop Right Column / Mobile 2nd) */}
-        <div className="order-2 lg:col-start-2 lg:row-span-2 relative flex justify-center lg:justify-end items-center my-1 sm:my-3 lg:my-0">
+        {/* Block 2: 3D Character Illustration (Desktop Right Column / Mobile 2nd) */}
+        <div className="order-2 lg:col-start-2 lg:row-span-2 relative flex items-center justify-center lg:justify-end my-1 sm:my-3 lg:my-0">
           <div
             ref={cardRef}
             onPointerEnter={handlePointerEnter}
             onPointerLeave={handlePointerLeave}
             onClick={handleAvatarClick}
-            className="relative w-full max-w-[220px] sm:max-w-[280px] lg:max-w-[420px] aspect-square flex items-center justify-center cursor-pointer select-none"
+            className="relative w-full max-w-[280px] sm:max-w-[360px] lg:max-w-[420px] aspect-square flex items-center justify-center cursor-pointer select-none"
             title="Sushant · 3D Art Illustration (Tap/Hover to transform pose)"
           >
             {/* Steady backdrop aura with breathing pulse */}
@@ -225,56 +225,62 @@ export function Hero() {
                 filter: "drop-shadow(0 16px 28px rgba(42, 40, 49, 0.11))",
               }}
             >
-              {/* Variant 1: Calm, confident base pose (High-priority LCP) */}
+              {/* Variant 1: Calm, confident base pose (High-priority Preloaded LCP) */}
               <img
                 data-avatar-layer
-                src={sushantAvatar1}
+                src="/sushant.webp"
                 alt="Sushant - 3D Art Illustration"
                 width={420}
                 height={420}
                 fetchPriority="high"
-                decoding="async"
+                decoding="sync"
                 className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
               />
 
-              {/* Variant 2: Warm smiling pose */}
-              <img
-                data-avatar-layer
-                src={sushantAvatarSmile}
-                alt="Sushant - Smiling 3D Illustration"
-                width={420}
-                height={420}
-                decoding="async"
-                className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-300 ease-in-out select-none ${
-                  isSmiling && !isHovered && !isBlinking ? "opacity-100" : "opacity-0"
-                }`}
-              />
+              {/* Variant 2: Warm smiling pose (Deferred until interaction) */}
+              {enableSecondary && (
+                <img
+                  data-avatar-layer
+                  src={sushantAvatarSmile}
+                  alt="Sushant - Smiling 3D Illustration"
+                  width={420}
+                  height={420}
+                  loading="lazy"
+                  decoding="async"
+                  className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-300 ease-in-out select-none ${isSmiling && !isHovered && !isBlinking ? "opacity-100" : "opacity-0"
+                    }`}
+                />
+              )}
 
               {/* Variant 3: Crisp, noticeable blinking pose (eyes closed) */}
-              <img
-                data-avatar-layer
-                src={sushantAvatarBlink}
-                alt="Sushant - Blinking 3D Illustration"
-                width={420}
-                height={420}
-                decoding="async"
-                className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-50 ease-out select-none ${
-                  isBlinking && !isHovered ? "opacity-100" : "opacity-0"
-                }`}
-              />
+              {enableSecondary && (
+                <img
+                  data-avatar-layer
+                  src={sushantAvatarBlink}
+                  alt="Sushant - Blinking 3D Illustration"
+                  width={420}
+                  height={420}
+                  loading="lazy"
+                  decoding="async"
+                  className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-50 ease-out select-none ${isBlinking && !isHovered ? "opacity-100" : "opacity-0"
+                    }`}
+                />
+              )}
 
               {/* Variant 4: Playful sculpt with wink (hover / mobile tap) */}
-              <img
-                data-avatar-layer
-                src={sushantAvatar2}
-                alt="Sushant - Playful 3D Art Illustration"
-                width={420}
-                height={420}
-                decoding="async"
-                className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-200 ease-in-out select-none ${
-                  isHovered ? "opacity-100" : "opacity-0"
-                }`}
-              />
+              {enableSecondary && (
+                <img
+                  data-avatar-layer
+                  src={sushantAvatar2}
+                  alt="Sushant - Playful 3D Art Illustration"
+                  width={420}
+                  height={420}
+                  loading="lazy"
+                  decoding="async"
+                  className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-200 ease-in-out select-none ${isHovered ? "opacity-100" : "opacity-0"
+                    }`}
+                />
+              )}
             </div>
           </div>
         </div>

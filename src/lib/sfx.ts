@@ -1,10 +1,7 @@
 import { Howl, Howler } from "howler";
 
-// Seamless zero-popup audio unlock on first interaction (scroll, touch, tap, key, or pointer)
+// Seamless zero-popup audio unlock on first user gesture (touch, tap, key, or pointer)
 if (typeof window !== "undefined") {
-  Howler.autoUnlock = true;
-  Howler.volume(0.85);
-
   const unlockEvents: (keyof WindowEventMap)[] = [
     "touchstart",
     "touchend",
@@ -12,8 +9,6 @@ if (typeof window !== "undefined") {
     "mousedown",
     "keydown",
     "click",
-    "scroll",
-    "wheel",
   ];
 
   let unlocked = false;
@@ -21,6 +16,9 @@ if (typeof window !== "undefined") {
   const unlockAudio = () => {
     if (unlocked) return;
     try {
+      Howler.autoUnlock = true;
+      Howler.volume(0.85);
+
       // Re-instantiate if context was closed or invalid
       if (Howler.ctx && Howler.ctx.state === "closed") {
         const AudioCtx =

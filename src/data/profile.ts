@@ -78,7 +78,7 @@ export const PROJECTS: Project[] = [
     ],
     tone: "var(--color-lav)",
     image: "",
-    links: { ...noLinks },
+    links: { github: "https://github.com/Sushantjustcode", live: "", video: "" },
   },
   {
     id: "portfolio",
@@ -89,13 +89,13 @@ export const PROJECTS: Project[] = [
     summary: "High-craft portfolio applications built with React, Tailwind CSS, Lenis, GSAP, and Matter.js. Focuses on tactile skeuomorphic interfaces, physics interactions, and responsive layouts.",
     stack: ["React.js", "Tailwind CSS", "GSAP", "Lenis", "Matter.js", "Web Audio API"],
     points: [
-      "Built a lot of on demand personal portfolio using latest libraries and motion designs",
-      "Smooth Lenis scrollteller motion synchronized with GSAP ScrollTrigger",
+      "Built multiple on-demand portfolio websites using modern libraries and motion systems",
+      "Smooth Lenis scrolltelling motion synchronized with GSAP ScrollTrigger",
       "Interactive mini games, physics simulations, and always-on synthesized audio",
     ],
     tone: "var(--color-butter)",
     image: "",
-    links: { ...noLinks },
+    links: { github: "https://github.com/Sushantjustcode/AboutSushant", live: "https://sushantjustcode.in/", video: "" },
   },
   {
     id: "3d-env",
@@ -131,7 +131,7 @@ export const EXPERIENCE: Experience[] = [
     id: "jc-software",
     role: "MERN Stack Intern",
     org: "JC Software Solutions, Mohali",
-    period: "1 Aug 2026 – 1 Nov 2026",
+    period: "Aug 2025 – Nov 2025",
     detail: "Three-month internship working on MERN stack web development in Mohali. Designed modular React components with Tailwind CSS, built RESTful APIs in Node.js & Express, and managed MongoDB database schemas.",
     points: [
       "Completed a 3-month internship focused on end-to-end MERN stack web application development in Mohali.",
@@ -145,7 +145,7 @@ export const EXPERIENCE: Experience[] = [
     id: "cq-mern",
     role: "Web Development Intern — Backend & MERN Training",
     org: "CQST College, Panipat",
-    period: "Jul 2026 – Aug 2026",
+    period: "Jun 2025 – Jul 2025",
     detail: "Learned and applied the MERN stack with an emphasis on backend development, REST APIs, database operations and structured application architecture. Built a Student Management System using MongoDB, Express.js, React.js and Node.js.",
     points: [
       "Learned and applied the MERN stack with an emphasis on backend development, REST APIs, database operations and structured application architecture.",
@@ -159,7 +159,7 @@ export const EXPERIENCE: Experience[] = [
     id: "cq-trainee",
     role: "Industrial Trainee",
     org: "CodeQuotient School of Technology, Panchkula",
-    period: "Jul 2025 – Aug 2025",
+    period: "Jul 2024 – Aug 2024",
     detail: "Completed an intensive, project-driven 6–8 week training program focused on professional software development practices, collaborative workflows, and real-world application architecture.",
     points: [
       "Completed an intensive, project-driven 6–8 week training program focused on professional software development practices and career readiness.",

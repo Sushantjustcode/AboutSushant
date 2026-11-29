@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { PROFILE } from "@/data/profile";
-import { gsap, useScrollScope } from "@/lib/motion";
+import { useScrollScope } from "@/lib/motion";
 
 function Doodle() {
   return (
@@ -44,12 +44,12 @@ function LeftPage() {
         <div>
           <dt className="eyebrow">Current Focus</dt>
           <dd className="font-semibold">MERN Stack Engineering</dd>
-          <dd className="text-xs text-ink-soft">self learner</dd>
+          <dd className="text-xs text-ink-soft">Self-directed craftsman</dd>
         </div>
         <div>
           <dt className="eyebrow">Off-screen Interests</dt>
           <dd className="flex flex-wrap gap-1.5 mt-1">
-            {["Football", "Basketball", "level desing", "Gaming"].map((t, i) => (
+            {["Football", "Basketball", "Level Design", "Gaming"].map((t, i) => (
               <span key={t} className="chip !text-[0.7rem] !py-0.5 !px-2" style={{ ["--chip" as string]: ["var(--color-sage)", "var(--color-peach)", "var(--color-lav)", "var(--color-butter)"][i % 4] }}>
                 {t}
               </span>
@@ -66,26 +66,9 @@ export function About() {
   const book = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
 
-  useScrollScope(root, ({ desktop, root }) => {
+  useScrollScope(root, ({ desktop, root, gsap }) => {
     if (!desktop) {
-      // Mobile view: Clean, instant entrance animation (no scroll scrubbing)
-      gsap.utils.toArray<HTMLElement>("[data-about-in]", root).forEach((el) => {
-        gsap.fromTo(
-          el,
-          { y: 24, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.65,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 88%",
-              once: true,
-            },
-          }
-        );
-      });
+      // Mobile view: Keep content immediately visible with zero main-thread blocking time
       return;
     }
     // Desktop view only: 3D Book Cover scroll scrubbing
@@ -132,13 +115,13 @@ export function About() {
                     Page 02 · Story & Introduction
                   </p>
                   <p data-page-in className="font-display text-[1.28rem] md:text-[1.35rem] leading-snug font-semibold text-ink">
-                    Hi, I'm {PROFILE.name.split(" ")[0]}. Doing <b>BCA - AI</b> at Kurukshetra University.
+                    Hi, I'm {PROFILE.name}. Pursuing <b>BCA in Artificial Intelligence</b> at Kurukshetra University.
                   </p>
                   <p data-page-in>
                     At the <b>code bench</b>, I build full-stack web applications using the MERN stack (MongoDB, Express, React, Node.js) and modern Tailwind CSS.
                   </p>
                   <p data-page-in>
-                    At the <b>world bench</b>, I construct atmospheric environments and level design, worked on indie projects and made several COOL levels. also in 3D assets in Blender and Unreal Engine.
+                    At the <b>world bench</b>, I construct atmospheric environments and level designs, and have designed and shipped several playable levels alongside custom 3D assets in Blender, Unity, and Unreal Engine.
                   </p>
                   <p data-page-in className="text-[0.86rem] text-ink-soft">
                     Passionate about clean architecture, responsive micro-interactions, and immersive 3D craft.
@@ -146,13 +129,13 @@ export function About() {
                 </div>
                 <div data-page-in className="pt-2 flex flex-wrap gap-1.5 border-t border-ink/10">
                   <span className="chip !text-[0.72rem] !py-0.5 !px-2" style={{ ["--chip" as string]: "var(--color-blue)" }}>
-                    MERN stack
+                    MERN Stack
                   </span>
                   <span className="chip !text-[0.72rem] !py-0.5 !px-2" style={{ ["--chip" as string]: "var(--color-sage)" }}>
                     Level Design
                   </span>
                   <span className="chip !text-[0.72rem] !py-0.5 !px-2" style={{ ["--chip" as string]: "var(--color-butter)" }}>
-                    Environment art
+                    Environment Art
                   </span>
                 </div>
               </div>

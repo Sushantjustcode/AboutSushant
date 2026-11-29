@@ -56,13 +56,24 @@ export function Nav() {
       },
       { rootMargin: "-45% 0px -50% 0px" }
     );
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) io.observe(el);
-    });
-    const hero = document.getElementById("top");
-    const heroIo = new IntersectionObserver(([e]) => e.isIntersecting && setActive(""), { rootMargin: "-45% 0px -50% 0px" });
-    if (hero) heroIo.observe(hero);
+    const heroIo = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) setActive("");
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+
+    const observeAll = () => {
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) io.observe(el);
+      });
+      const hero = document.getElementById("top");
+      if (hero) heroIo.observe(hero);
+    };
+
+    observeAll();
+    const timer = setTimeout(observeAll, 350);
 
     const updateProgress = () => {
       if (!bar.current) return;
@@ -86,6 +97,7 @@ export function Nav() {
     updateProgress();
 
     return () => {
+      clearTimeout(timer);
       io.disconnect();
       heroIo.disconnect();
       window.removeEventListener("scroll", onScroll);
@@ -99,6 +111,18 @@ export function Nav() {
   const handleNavClick = (id: string) => {
     sfx.click();
     setOpen(false);
+
+    // If currently on another page (e.g. /about-sushant), navigate back to home with the hash
+    const isHome = window.location.pathname === "/" || window.location.pathname === "";
+    if (!isHome) {
+      window.history.pushState({}, "", `/#${id}`);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      setTimeout(() => {
+        smoothScrollTo(`#${id}`, -40);
+      }, 80);
+      return;
+    }
+
     smoothScrollTo(`#${id}`, -40);
   };
 
@@ -132,18 +156,21 @@ export function Nav() {
               const isCurrent = active === n.id;
               return (
                 <li key={n.id}>
-                  <button
-                    type="button"
+                  <a
+                    href={`#${n.id}`}
                     aria-current={isCurrent ? "true" : undefined}
-                    onClick={() => handleNavClick(n.id)}
-                    className={`cursor-pointer px-3.5 py-1.5 rounded-xl text-[0.84rem] font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 active:scale-95 ${
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavClick(n.id);
+                    }}
+                    className={`cursor-pointer px-3.5 py-1.5 rounded-xl text-[0.84rem] font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 active:scale-95 inline-block select-none ${
                       isCurrent
                         ? "bg-ink text-ivory shadow-[inset_0_2px_4px_rgba(0,0,0,.4),0_2px_6px_rgba(42,40,49,.2)] scale-105"
                         : "text-ink-soft hover:bg-cream hover:text-ink hover:shadow-sm"
                     }`}
                   >
                     {n.label}
-                  </button>
+                  </a>
                 </li>
               );
             })}
@@ -254,14 +281,17 @@ export function Nav() {
         {open && (
           <div id="mobile-menu" className="md:!hidden paper !rounded-2xl mt-2 p-3 grid grid-cols-2 gap-2 shadow-2xl border border-white/50 animate-in fade-in slide-in-from-top-2 duration-300">
             {NAV.map((n) => (
-              <button
+              <a
                 key={n.id}
-                type="button"
-                className={`key w-full text-center transition-all duration-200 ${active === n.id ? "key-lav font-bold" : ""}`}
-                onClick={() => handleNavClick(n.id)}
+                href={`#${n.id}`}
+                className={`key w-full text-center transition-all duration-200 select-none ${active === n.id ? "key-lav font-bold" : ""}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(n.id);
+                }}
               >
                 {n.label}
-              </button>
+              </a>
             ))}
             <a
               href="/about-sushant/"

@@ -1,20 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { PROJECTS, type Project } from "@/data/profile";
-import { gsap, useMotion, useScrollScope } from "@/lib/motion";
+import { useMotion, useScrollScope } from "@/lib/motion";
 import { sfx } from "@/lib/sfx";
 import { SectionHead } from "@/components/ui/Iso";
 
 function LinkSlot({ label, href }: { label: string; href: string }) {
-  if (href)
-    return (
-      <a href={href} target="_blank" rel="noreferrer noopener" className="key key-sm" onClick={() => sfx.click()}>
-        {label} <span aria-hidden>↗</span>
-      </a>
-    );
+  if (!href) return null;
   return (
-    <span className="key key-sm" aria-disabled="true" title="Project link will be added soon" style={{ opacity: 0.6, borderStyle: "dashed", boxShadow: "none", cursor: "not-allowed" }}>
-      {label} · soon
-    </span>
+    <a href={href} target="_blank" rel="noreferrer noopener" className="key key-sm" onClick={() => sfx.click()}>
+      {label} <span aria-hidden>↗</span>
+    </a>
   );
 }
 
@@ -115,11 +110,13 @@ function ProjectPanel({ p, horizontal }: { p: Project; horizontal: boolean }) {
               </li>
             ))}
           </ul>
-          <div className="mt-5 sm:mt-6 flex flex-wrap gap-2 sm:gap-2.5">
-            <LinkSlot label="GitHub" href={p.links.github} />
-            <LinkSlot label="Live App" href={p.links.live} />
-            <LinkSlot label="Walkthrough" href={p.links.video} />
-          </div>
+          {(p.links.github || p.links.live || p.links.video) ? (
+            <div className="mt-5 sm:mt-6 flex flex-wrap gap-2 sm:gap-2.5">
+              <LinkSlot label="GitHub" href={p.links.github} />
+              <LinkSlot label="Live App" href={p.links.live} />
+              <LinkSlot label="Walkthrough" href={p.links.video} />
+            </div>
+          ) : null}
         </div>
 
         <div data-pvis className="min-w-0">
@@ -154,7 +151,7 @@ export function Projects() {
 
   useScrollScope(
     root,
-    ({ desktop, root }) => {
+    ({ desktop, root, gsap }) => {
       if (desktop) {
         const t = track.current;
         if (!t) return;
@@ -170,13 +167,13 @@ export function Projects() {
             end: () => "+=" + dist(),
             invalidateOnRefresh: true,
             anticipatePin: 1,
-            onUpdate: (self) => {
+            onUpdate: (self: { progress: number }) => {
               if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
               if (counter.current) counter.current.textContent = String(Math.min(PROJECTS.length, Math.round(self.progress * PROJECTS.length + 0.49))).padStart(2, "0");
             },
           },
         });
-        gsap.utils.toArray<HTMLElement>("[data-panel]", root).forEach((panel) => {
+        (gsap.utils.toArray("[data-panel]", root) as HTMLElement[]).forEach((panel: HTMLElement) => {
           const v = panel.querySelector("[data-pvis]");
           if (!v) return;
           gsap.fromTo(
@@ -186,24 +183,8 @@ export function Projects() {
           );
         });
       } else {
-        // Mobile view: Clean entrance animation without touch scroll scrubbing
-        gsap.utils.toArray<HTMLElement>("[data-panel]", root).forEach((el) => {
-          gsap.fromTo(
-            el,
-            { y: 24, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.65,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: el,
-                start: "top 88%",
-                once: true,
-              },
-            }
-          );
-        });
+        // Mobile view: Content is cleanly accessible with zero layout measurement overhead
+        return;
       }
     },
     [horizontal]
