@@ -53,7 +53,7 @@ export function Skills() {
                 Technical <em className="font-light text-lav-deep">Index.</em>
               </span>
             }
-            kicker="Full-stack engineering, 3D modeling, and creative game development."
+            kicker="Full-stack engineering, level design and creative Environment Art."
           />
           <button
             data-reveal
@@ -103,11 +103,10 @@ export function Skills() {
 
                   {/* Clean square mechanical +/- toggle */}
                   <span
-                    className={`w-7 h-7 shrink-0 rounded-[4px] border flex items-center justify-center font-mono text-sm font-bold transition-colors ${
-                      isOpen
-                        ? "bg-ink text-ivory border-ink"
-                        : "bg-cream text-ink border-ink/25"
-                    }`}
+                    className={`w-7 h-7 shrink-0 rounded-[4px] border flex items-center justify-center font-mono text-sm font-bold transition-colors ${isOpen
+                      ? "bg-ink text-ivory border-ink"
+                      : "bg-cream text-ink border-ink/25"
+                      }`}
                     aria-hidden
                   >
                     {isOpen ? "−" : "+"}
