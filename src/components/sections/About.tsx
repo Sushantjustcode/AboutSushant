@@ -48,12 +48,8 @@ function LeftPage() {
         </div>
         <div>
           <dt className="eyebrow">Off-screen Interests</dt>
-          <dd className="flex flex-wrap gap-1.5 mt-1">
-            {["Football", "Basketball", "Level Design", "Gaming"].map((t, i) => (
-              <span key={t} className="chip !text-[0.7rem] !py-0.5 !px-2" style={{ ["--chip" as string]: ["var(--color-sage)", "var(--color-peach)", "var(--color-lav)", "var(--color-butter)"][i % 4] }}>
-                {t}
-              </span>
-            ))}
+          <dd className="mt-1 font-mono text-xs text-ink font-medium leading-relaxed">
+            Football <span className="text-ink/30 mx-1">/</span> Basketball <span className="text-ink/30 mx-1">/</span> Level Design <span className="text-ink/30 mx-1">/</span> Gaming
           </dd>
         </div>
       </dl>
@@ -90,12 +86,14 @@ export function About() {
       <div className="mx-auto w-full max-w-[1100px]">
         <div className="min-[900px]:flex items-end justify-between mb-5 min-[900px]:mb-5">
           <div data-about-in>
-            <div className="flex items-center gap-3 mb-2.5 sm:mb-3">
-              <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-lav shadow-[0_2px_0_rgba(42,40,49,.25),inset_0_1px_0_rgba(255,255,255,.6)]">01</span>
+            <div className="flex items-center gap-3 mb-3">
+              <span className="inline-block w-2.5 h-2.5 shrink-0 border border-ink/25 bg-lav" aria-hidden />
+              <span className="font-mono text-xs font-bold tracking-wider text-ink">01</span>
+              <span className="h-px w-8 bg-ink/20" aria-hidden />
               <span className="eyebrow">About Sushant</span>
             </div>
-            <h2 id="about-title" className="font-display text-[clamp(2rem,5vw,3.8rem)] leading-none font-semibold tracking-tight">
-              Background, craft &amp; <em className="font-light text-lav-deep">philosophy.</em>
+            <h2 id="about-title" className="font-display text-[clamp(2rem,5vw,3.6rem)] leading-[1.02] font-semibold tracking-tight">
+              Two disciplines, <em className="font-light text-lav-deep">one desk.</em>
             </h2>
           </div>
         </div>
@@ -108,13 +106,13 @@ export function About() {
             </div>
 
             {/* right page */}
-            <div className="paper min-[900px]:absolute min-[900px]:left-1/2 min-[900px]:w-1/2 min-[900px]:h-full !rounded-l-md min-[900px]:!rounded-l-none" data-about-in>
+            <div className="paper min-[900px]:absolute min-[900px]:left-1/2 min-[900px]:w-1/2 min-[900px]:h-full !rounded-l-sm min-[900px]:!rounded-l-none" data-about-in>
               <div className="h-full p-4 sm:p-5 md:p-6 lg:p-7 flex flex-col justify-between gap-3 text-[0.88rem] md:text-[0.91rem] leading-relaxed overflow-hidden">
                 <div className="flex flex-col gap-2.5">
                   <p className="eyebrow" data-page-in>
-                    Page 02 · Story & Introduction
+                    Page 02 · Story &amp; Introduction
                   </p>
-                  <p data-page-in className="font-display text-[1.28rem] md:text-[1.35rem] leading-snug font-semibold text-ink">
+                  <p data-page-in className="font-display text-[1.26rem] md:text-[1.34rem] leading-snug font-semibold text-ink">
                     Hi, I'm {PROFILE.name}. Pursuing <b>BCA in Artificial Intelligence</b> at Kurukshetra University.
                   </p>
                   <p data-page-in>
@@ -124,19 +122,15 @@ export function About() {
                     At the <b>world bench</b>, I construct atmospheric environments and level designs, and have designed and shipped several playable levels alongside custom 3D assets in Blender, Unity, and Unreal Engine.
                   </p>
                   <p data-page-in className="text-[0.86rem] text-ink-soft">
-                    Passionate about clean architecture, responsive micro-interactions, and immersive 3D craft.
+                    Focused on clean architecture, tactile feedback, and atmospheric 3D craft.
                   </p>
                 </div>
-                <div data-page-in className="pt-2 flex flex-wrap gap-1.5 border-t border-ink/10">
-                  <span className="chip !text-[0.72rem] !py-0.5 !px-2" style={{ ["--chip" as string]: "var(--color-blue)" }}>
-                    MERN Stack
-                  </span>
-                  <span className="chip !text-[0.72rem] !py-0.5 !px-2" style={{ ["--chip" as string]: "var(--color-sage)" }}>
-                    Level Design
-                  </span>
-                  <span className="chip !text-[0.72rem] !py-0.5 !px-2" style={{ ["--chip" as string]: "var(--color-butter)" }}>
-                    Environment Art
-                  </span>
+                <div data-page-in className="pt-2.5 border-t border-ink/15 font-mono text-[0.72rem] text-ink-soft flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="font-semibold text-ink">MERN Stack</span>
+                  <span aria-hidden className="text-ink/25">/</span>
+                  <span className="font-semibold text-ink">Level Design</span>
+                  <span aria-hidden className="text-ink/25">/</span>
+                  <span className="font-semibold text-ink">Environment Art</span>
                 </div>
               </div>
             </div>
@@ -149,20 +143,20 @@ export function About() {
             >
               {/* front */}
               <div
-                className="plastic absolute inset-0 !rounded-l-md !rounded-r-2xl p-8 flex flex-col justify-between"
-                style={{ ["--tone" as string]: "var(--color-blue)", backfaceVisibility: "hidden", backgroundImage: "linear-gradient(160deg, rgba(255,255,255,.5), rgba(255,255,255,0) 45%), var(--noise)", backgroundBlendMode: "multiply" }}
+                className="plastic absolute inset-0 !rounded-l-sm !rounded-r-[8px] p-8 flex flex-col justify-between"
+                style={{ ["--tone" as string]: "var(--color-blue)", backfaceVisibility: "hidden", backgroundImage: "var(--noise)", backgroundBlendMode: "multiply" }}
               >
-                <span className="absolute left-0 top-0 bottom-0 w-4 bg-gradient-to-r from-black/25 to-transparent rounded-l-md" aria-hidden />
-                <p className="eyebrow !text-ink/70">Vol. 01 · Dual Bench</p>
-                <div className="emboss">
-                  <p className="font-display text-5xl leading-none font-semibold text-ink/80">Field</p>
-                  <p className="font-display text-5xl leading-none italic font-light text-ink/80">Notes</p>
+                <span className="absolute left-0 top-0 bottom-0 w-3 bg-black/15" aria-hidden />
+                <p className="eyebrow !text-ink/75">Vol. 01 · Dual Bench</p>
+                <div>
+                  <p className="font-display text-5xl leading-none font-semibold text-ink">Field</p>
+                  <p className="font-display text-5xl leading-none italic font-normal text-ink/80">Notes</p>
                   <div className="mt-5 h-px w-24 bg-ink/40" />
-                  <p className="mt-3 font-mono text-xs tracking-widest uppercase text-ink/70">{PROFILE.name}</p>
+                  <p className="mt-3 font-mono text-xs tracking-widest uppercase text-ink/75">{PROFILE.name}</p>
                 </div>
                 <div className="flex justify-between items-end">
-                  <span className="deboss font-mono text-[0.7rem]">BCA - AI · KUK · MERN</span>
-                  <span className="w-10 h-14 rounded-sm bg-peach shadow-[0_2px_4px_rgba(0,0,0,.3)]" aria-hidden />
+                  <span className="font-mono text-[0.7rem] text-ink/70">BCA - AI · KUK · MERN</span>
+                  <span className="w-8 h-12 bg-peach border border-ink/20" aria-hidden />
                 </div>
               </div>
               {/* back = left page */}

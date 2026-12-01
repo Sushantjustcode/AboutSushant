@@ -1,6 +1,7 @@
 import { useEffect, useRef, type PointerEvent } from "react";
 import { ACHIEVEMENTS } from "@/data/profile";
 import { revealAll, useScrollScope } from "@/lib/motion";
+import { sfx } from "@/lib/sfx";
 import { SectionHead } from "@/components/ui/Iso";
 
 function Trophy({ kind, tone, glyph }: { kind: string; tone: string; glyph: string }) {
@@ -33,7 +34,7 @@ function Trophy({ kind, tone, glyph }: { kind: string; tone: string; glyph: stri
   );
 }
 
-const GLYPH: Record<string, string> = { hw: "★", cm: "★", wh: "🎮" };
+const GLYPH: Record<string, string> = { hw: "★", cm: "★", wh: "◆" };
 
 export function Awards() {
   const root = useRef<HTMLElement>(null);
@@ -209,8 +210,9 @@ export function Awards() {
     };
   }, []);
 
-  // Tap or drag to swing card (subtle, no annoying coin sound)
+  // Tap or drag to swing card with soft fingertip wooden tap
   const handleCardPush = (index: number, e: PointerEvent) => {
+    sfx.click("secondary");
     const p = physicsRef.current[index];
     if (!p) return;
     const pushDir = e.clientX % 2 === 0 ? 1 : -1;
@@ -231,7 +233,7 @@ export function Awards() {
           tone="var(--color-butter)"
           title={
             <span id="awards-title">
-              Honors, Hackathons &amp; <em className="font-light text-lav-deep">Milestones.</em>
+              Honors &amp; <em className="font-light text-lav-deep">Hackathons.</em>
             </span>
           }
           kicker="Competitive hackathons, technical achievements, and milestones along my journey."
@@ -242,17 +244,17 @@ export function Awards() {
           {/* Wooden / Brass Shelf Rail spanning the top */}
           <div
             aria-hidden
-            className="h-5 rounded-full relative z-30 shadow-lg border border-black/20"
+            className="h-4 rounded-[3px] relative z-30 border border-black/25"
             style={{
-              background: "linear-gradient(180deg, #d4be94 0%, #aa9368 50%, #7d6842 100%)",
-              boxShadow: "0 10px 18px -4px rgba(42,40,49,.4), inset 0 2px 0 rgba(255,255,255,.5)",
+              background: "linear-gradient(180deg, #cbb387 0%, #9b8358 100%)",
+              boxShadow: "0 4px 0 rgba(42,40,49,.22), inset 0 1px 0 rgba(255,255,255,.45)",
             }}
           >
             {/* Brass brackets on the shelf */}
             <div className="absolute inset-x-8 top-1/2 -translate-y-1/2 flex justify-between pointer-events-none">
-              <span className="w-3 h-3 rounded-full bg-[#3c301c] shadow-inner" />
-              <span className="w-3 h-3 rounded-full bg-[#3c301c] shadow-inner" />
-              <span className="w-3 h-3 rounded-full bg-[#3c301c] shadow-inner" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#3c301c]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#3c301c]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#3c301c]" />
             </div>
           </div>
 
@@ -269,7 +271,7 @@ export function Awards() {
                 {/* Brass hanging eyelet pin at top of column */}
                 <div
                   aria-hidden
-                  className="w-4 h-4 rounded-full bg-gradient-to-b from-[#e6c88b] to-[#8c703b] shadow-md border border-[#523e1b] z-20 -mt-1.5"
+                  className="w-3.5 h-3.5 rounded-full bg-[#b9985a] border border-[#523e1b] z-20 -mt-1.5"
                 />
 
                 {/* SVG Suspension Strings: Mathematically locked to the card eyelets */}
@@ -282,7 +284,7 @@ export function Awards() {
                       leftStringRefs.current[i] = el;
                     }}
                     stroke="#5a4e3b"
-                    strokeWidth="2"
+                    strokeWidth="1.75"
                     strokeDasharray="4 2"
                   />
                   <line
@@ -290,12 +292,12 @@ export function Awards() {
                       rightStringRefs.current[i] = el;
                     }}
                     stroke="#5a4e3b"
-                    strokeWidth="2"
+                    strokeWidth="1.75"
                     strokeDasharray="4 2"
                   />
                 </svg>
 
-                {/* Hanging Card */}
+                {/* Hanging Plaque Card */}
                 <div
                   ref={(el) => {
                     cardRefs.current[i] = el;
@@ -304,25 +306,25 @@ export function Awards() {
                   style={{
                     transformOrigin: "50% 0%",
                     willChange: "transform",
-                    borderRadius: 22,
+                    borderRadius: 6,
                   }}
-                  className="w-full max-w-[270px] mt-[48px] paper p-5 text-center cursor-default border-2 border-ink/10 shadow-lg"
+                  className="w-full max-w-[270px] mt-[48px] paper p-5 text-center cursor-default border border-ink/20"
                 >
                   {/* Hanging Eyelet Pins: Where strings attach */}
                   <div className="flex justify-between px-6 -mt-2.5 mb-2" aria-hidden>
-                    <span className="w-3 h-3 rounded-full bg-ink/30 border-2 border-ink/60 shadow-inner" />
-                    <span className="w-3 h-3 rounded-full bg-ink/30 border-2 border-ink/60 shadow-inner" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-cream border-2 border-ink/60" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-cream border-2 border-ink/60" />
                   </div>
 
                   <Trophy kind={a.kind} tone={a.tone} glyph={GLYPH[a.id]} />
 
-                  <p className="eyebrow !text-[0.68rem] mt-3 font-bold text-ink-soft">
+                  <p className="eyebrow !text-[0.68rem] mt-3 font-semibold text-ink-soft">
                     {a.where}
                   </p>
                   <h3 className="font-display text-[1.12rem] font-bold leading-tight mt-1 text-ink">
                     {a.title}
                   </h3>
-                  <p className="chip mt-3 !text-[0.74rem] font-mono shadow-xs" style={{ ["--chip" as string]: a.tone }}>
+                  <p className="mt-3 pt-2.5 border-t border-ink/15 font-mono text-[0.72rem] font-bold uppercase tracking-wider text-ink">
                     {a.result}
                   </p>
                 </div>

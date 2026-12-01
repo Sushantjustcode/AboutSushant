@@ -27,7 +27,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           gsap: ["gsap", "gsap/ScrollTrigger"],
-          howler: ["howler"],
           lenis: ["lenis"],
         },
       },

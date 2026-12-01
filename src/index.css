@@ -66,7 +66,6 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
   transition: background-color 0.4s ease;
 }
 
@@ -89,79 +88,77 @@ body::before {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-lav-deep);
+  outline: 2px solid var(--color-ink);
   outline-offset: 3px;
-  border-radius: 8px;
+  border-radius: 3px;
 }
 
 /* ---------- typography helpers ---------- */
 .font-display {
   font-family: var(--font-display);
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-variation-settings: "SOFT" 50, "WONK" 0;
 }
 
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
 }
 
 .emboss {
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75), 0 -1px 0 rgba(42, 40, 49, 0.18);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .deboss {
-  color: rgba(42, 40, 49, 0.55);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: rgba(42, 40, 49, 0.58);
 }
 
-/* ---------- surfaces with smooth transitions ---------- */
+/* ---------- tactile cardstock & drafting surfaces ---------- */
 .paper {
   background-color: var(--color-paper);
   background-image: var(--noise);
   background-blend-mode: multiply;
-  box-shadow: 0 1px 0 #fff inset, 0 2px 0 rgba(42, 40, 49, 0.06), 0 18px 30px -18px rgba(var(--shadow-ink) / 0.4),
-    0 4px 8px -4px rgba(var(--shadow-ink) / 0.25);
-  border-radius: 16px;
+  border: 1px solid rgba(42, 40, 49, 0.14);
+  box-shadow: 0 2px 0 rgba(42, 40, 49, 0.07);
+  border-radius: 6px;
 }
 
 .well {
-  background: linear-gradient(180deg, rgba(42, 40, 49, 0.1), rgba(42, 40, 49, 0.03)), var(--color-cream);
-  box-shadow: inset 0 3px 8px rgba(var(--shadow-ink) / 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.8),
-    0 1px 0 rgba(255, 255, 255, 0.9);
-  border-radius: 14px;
+  background: var(--color-cream);
+  border: 1px solid rgba(42, 40, 49, 0.16);
+  box-shadow: inset 0 2px 5px rgba(var(--shadow-ink) / 0.14);
+  border-radius: 4px;
 }
 
 .plastic {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%), var(--tone, var(--color-lav));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -4px 10px rgba(var(--shadow-ink) / 0.18),
-    0 22px 36px -18px rgba(var(--shadow-ink) / 0.55), 0 3px 0 rgba(var(--shadow-ink) / 0.12);
-  border-radius: 28px;
+  background-color: var(--tone, var(--color-lav));
+  border: 1px solid rgba(42, 40, 49, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 0 rgba(var(--shadow-ink) / 0.18);
+  border-radius: 8px;
 }
 
-/* ---------- tactile key button with clean, optimized hover ---------- */
+/* ---------- tactile mechanical key button ---------- */
 .key {
   --tone: var(--color-paper);
-  --depth: 4px;
+  --depth: 3px;
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  padding: 0.65rem 1.15rem;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
   font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 0.88rem;
+  font-weight: 600;
+  font-size: 0.875rem;
   color: var(--color-ink);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0) 60%), var(--tone);
-  border: 1px solid rgba(42, 40, 49, 0.18);
-  border-radius: 14px;
-  box-shadow: 0 var(--depth) 0 rgba(42, 40, 49, 0.25), 0 calc(var(--depth) + 4px) 10px -2px rgba(42, 40, 49, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: var(--tone);
+  border: 1px solid rgba(42, 40, 49, 0.28);
+  border-radius: 5px;
+  box-shadow: 0 var(--depth) 0 rgba(42, 40, 49, 0.24);
   transform: translateY(0);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
   cursor: pointer;
   text-decoration: none;
   user-select: none;
@@ -170,11 +167,8 @@ body::before {
 
 @media (hover: hover) and (pointer: fine) {
   .key:hover {
-    filter: brightness(1.04);
-    transform: translateY(-2px);
-    box-shadow: 0 calc(var(--depth) + 2px) 0 rgba(42, 40, 49, 0.25),
-      0 calc(var(--depth) + 8px) 14px -3px rgba(42, 40, 49, 0.26),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transform: translateY(-1px);
+    box-shadow: 0 calc(var(--depth) + 1px) 0 rgba(42, 40, 49, 0.28);
   }
 }
 
@@ -182,7 +176,7 @@ body::before {
 .key[aria-pressed="true"],
 .key.is-down {
   transform: translateY(calc(var(--depth) - 1px));
-  box-shadow: 0 1px 0 rgba(42, 40, 49, 0.25), 0 2px 4px rgba(42, 40, 49, 0.18), inset 0 2px 5px rgba(42, 40, 49, 0.18);
+  box-shadow: 0 1px 0 rgba(42, 40, 49, 0.24), inset 0 1px 3px rgba(42, 40, 49, 0.16);
   transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
 
@@ -194,10 +188,10 @@ body::before {
 }
 
 .key-sm {
-  padding: 0.4rem 0.8rem;
+  padding: 0.38rem 0.78rem;
   font-size: 0.78rem;
-  --depth: 3px;
-  border-radius: 10px;
+  --depth: 2px;
+  border-radius: 4px;
 }
 
 @media (pointer: coarse) {
@@ -205,6 +199,7 @@ body::before {
     min-height: 44px;
     min-width: 44px;
   }
+
   .key-sm {
     min-height: 40px;
   }
@@ -242,38 +237,7 @@ body {
   color: var(--color-ivory);
 }
 
-/* ---------- clean, calm informational badge chip (no unwanted bouncy rotation) ---------- */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--color-ink);
-  background: var(--chip, var(--color-paper));
-  border: 1px solid rgba(42, 40, 49, 0.12);
-  box-shadow: 0 1px 0 #fff inset, 0 1px 2px rgba(42, 40, 49, 0.06);
-  user-select: none;
-}
-
-.chip-interactive {
-  cursor: pointer;
-  transition: transform 0.15s ease, filter 0.15s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .chip-interactive:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.04);
-  }
-}
-
-.chip-interactive:active {
-  transform: translateY(1px);
-}
+/* Removed redundant pill-capsule .chip rules in favor of clean typography */
 
 /* ---------- physical switch with smooth mechanical transition ---------- */
 .switch {
@@ -422,21 +386,7 @@ body {
   }
 
   50% {
-    transform: translateY(-8px) scale(1.018);
-  }
-}
-
-@keyframes auraPulse {
-
-  0%,
-  100% {
-    transform: scale(0.95);
-    opacity: 0.55;
-  }
-
-  50% {
-    transform: scale(1.08);
-    opacity: 0.85;
+    transform: translateY(-6px) scale(1.012);
   }
 }
 
@@ -445,25 +395,26 @@ body {
   will-change: transform;
 }
 
-.aura-pulse {
-  animation: auraPulse 4.6s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
 /* ---------- Subtle Jumping Downward Nudge for Dropdown ---------- */
 @keyframes subtleJumpDown {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   25% {
     transform: translateY(4px);
   }
+
   40% {
     transform: translateY(0);
   }
+
   55% {
     transform: translateY(2px);
   }
+
   70% {
     transform: translateY(0);
   }
@@ -474,34 +425,45 @@ body {
   will-change: transform;
 }
 
-/* ---------- Performance Containment & Modern Viewport Rendering ---------- */
-#about,
-#skills,
-#projects,
-#path,
-#awards,
-#play,
-#contact {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 750px;
-}
+/* ---------- desktop smooth hover & containment rules ---------- */
+@media (min-width: 900px) and (any-hover: hover) {
 
-@media (max-width: 899px), (pointer: coarse) {
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
+  .key,
+  .paper,
+  a,
+  button {
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.26s ease,
+      border-color 0.24s ease,
+      background-color 0.22s ease,
+      color 0.22s ease,
+      opacity 0.22s ease;
+  }
+
+  .hover-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px -14px rgba(42, 40, 49, 0.22), 0 3px 0 rgba(42, 40, 49, 0.1);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* Keep content-visibility strictly for small mobile viewports so desktop GSAP ScrollTrigger pins never mis-measure */
+@media (max-width: 899px) {
 
-  /* Allow gentle avatar facial micro-transitions while disabling large jarring page movements */
-  *:not([data-avatar-layer]),
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  #about,
+  #skills,
+  #work,
+  #path,
+  #awards,
+  #play,
+  #contact {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 750px;
+  }
+}
+
+@media (max-width: 899px) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

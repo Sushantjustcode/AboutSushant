@@ -54,12 +54,12 @@ export function Puzzle() {
               aria-label={`Row ${Math.floor(i / N) + 1}, column ${(i % N) + 1}, light ${on ? "on" : "off"}`}
               aria-pressed={on}
               onClick={() => tap(i)}
-              className="w-[52px] h-[52px] sm:w-[58px] sm:h-[58px] rounded-xl cursor-pointer transition-all duration-150 active:scale-95"
+              className="w-[52px] h-[52px] sm:w-[58px] sm:h-[58px] rounded-[4px] cursor-pointer transition-all duration-150 active:scale-95 border border-ink/20"
               style={{
-                background: on ? "radial-gradient(circle at 35% 30%, #fffbe0, #ecd896 70%)" : "linear-gradient(160deg,#7d76a8,#5d5788)",
+                background: on ? "#ecd896" : "#645d8e",
                 boxShadow: on
-                  ? "0 0 18px 4px rgba(236,216,150,.75), inset 0 -3px 6px rgba(184,130,40,.35), 0 3px 0 rgba(42,40,49,.3)"
-                  : "inset 0 3px 8px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.4)",
+                  ? "inset 0 -3px 0 rgba(164,120,30,.35), 0 2px 0 rgba(42,40,49,.25)"
+                  : "inset 0 2px 6px rgba(0,0,0,.4)",
               }}
             />
           ))}
@@ -69,11 +69,9 @@ export function Puzzle() {
         <p className="eyebrow">Circuit Mend</p>
         <h4 className="font-display text-3xl font-semibold leading-tight mt-1">Switch every light off.</h4>
         <p className="text-sm text-ink-soft mt-2 max-w-xs">Each press flips that light and its four neighbours. Order doesn't matter, only which cells you press. Plan it, don't spam it.</p>
-        <div className="mt-4 flex items-center gap-3" aria-live="polite">
-          <span className="chip" style={{ ["--chip" as string]: "var(--color-butter)" }}>
-            Moves {moves}
-          </span>
-          {solved && <span className="chip" style={{ ["--chip" as string]: "var(--color-sage)" }}>Solved ✓</span>}
+        <div className="mt-4 flex items-center gap-4 font-mono text-xs font-bold" aria-live="polite">
+          <span className="text-ink">MOVES: {moves}</span>
+          {solved && <span className="text-sage-deep">SOLVED ✓</span>}
         </div>
         <button className="key key-lav mt-4" onClick={reset}>
           {solved ? "New puzzle" : "Shuffle new board"}

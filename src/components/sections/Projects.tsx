@@ -16,59 +16,56 @@ function LinkSlot({ label, href }: { label: string; href: string }) {
 function ProjectDossier({ p }: { p: Project }) {
   const isGame = p.kind === "game";
   return (
-    <div className="w-full paper !rounded-2xl p-5 sm:p-7 border border-ink/10 shadow-lg relative overflow-hidden">
+    <div className="w-full paper hover-card !rounded-[4px] p-5 sm:p-7 border border-ink/20 relative overflow-hidden">
       {/* Top accent line */}
       <span
         aria-hidden
-        className="absolute top-0 left-0 right-0 h-1.5"
+        className="absolute top-0 left-0 right-0 h-1"
         style={{ background: p.tone }}
       />
 
       {/* Dossier header */}
-      <div className="flex items-center justify-between pb-4 border-b border-ink/10 mb-5">
-        <div className="flex items-center gap-2 font-mono text-xs font-semibold text-ink-soft">
-          <span className="w-2 h-2 rounded-full bg-sage-deep" />
-          <span>SPECIFICATION // {p.id.toUpperCase()}</span>
-        </div>
-        <span className="eyebrow !text-[0.68rem] px-2.5 py-0.5 rounded-full bg-cream border border-ink/10 font-bold">
+      <div className="flex items-center justify-between pb-3.5 border-b border-ink/15 mb-5 font-mono text-xs">
+        <span className="font-semibold text-ink">
+          SPEC // {p.id.toUpperCase()}
+        </span>
+        <span className="text-ink-soft uppercase tracking-wider">
           {isGame ? "3D & Level Art" : "Full-Stack System"}
         </span>
       </div>
 
       {/* Focus Tagline */}
-      <p className="font-display text-lg sm:text-xl font-medium leading-snug text-ink mb-4">
+      <p className="font-display text-lg sm:text-xl font-medium leading-snug text-ink mb-5">
         "{p.tagline}"
       </p>
 
-      {/* Specification Grid */}
-      <div className="grid grid-cols-2 gap-3 mb-5 text-[0.82rem] sm:text-[0.86rem]">
-        <div className="well p-3 !rounded-xl">
-          <span className="eyebrow block !text-[0.65rem] mb-1">Architecture</span>
-          <span className="font-semibold text-ink">
+      {/* Hairline Specification Table (replaces rounded .well boxes) */}
+      <dl className="grid grid-cols-2 border-y border-ink/15 mb-5 text-[0.82rem] sm:text-[0.86rem]">
+        <div className="py-3 pr-3 border-r border-ink/15">
+          <dt className="eyebrow !text-[0.65rem] mb-1">Architecture</dt>
+          <dd className="font-semibold text-ink">
             {isGame ? "Unreal & Blender PBR" : "MERN Architecture"}
-          </span>
+          </dd>
         </div>
-        <div className="well p-3 !rounded-xl">
-          <span className="eyebrow block !text-[0.65rem] mb-1">Focus</span>
-          <span className="font-semibold text-ink">
+        <div className="py-3 pl-4">
+          <dt className="eyebrow block !text-[0.65rem] mb-1">Focus</dt>
+          <dd className="font-semibold text-ink">
             {isGame ? "Atmosphere & Tension" : "Realtime Community"}
-          </span>
+          </dd>
         </div>
-      </div>
+      </dl>
 
-      {/* Tech Stack Overview */}
-      <div className="pt-2">
-        <span className="eyebrow block !text-[0.68rem] mb-2.5">Key Technologies</span>
-        <div className="flex flex-wrap gap-1.5">
-          {p.stack.map((tech) => (
-            <span
-              key={tech}
-              className="px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-ivory border border-ink/10 text-ink shadow-2xs"
-            >
-              {tech}
+      {/* Tech Stack Ledger */}
+      <div>
+        <span className="eyebrow block !text-[0.68rem] mb-2">Technologies</span>
+        <p className="font-mono text-xs text-ink leading-relaxed">
+          {p.stack.map((tech, idx) => (
+            <span key={tech}>
+              <span className="font-medium">{tech}</span>
+              {idx < p.stack.length - 1 && <span className="text-ink/30 mx-2">/</span>}
             </span>
           ))}
-        </div>
+        </p>
       </div>
     </div>
   );
@@ -81,37 +78,30 @@ function ProjectPanel({ p, horizontal }: { p: Project; horizontal: boolean }) {
       aria-labelledby={`p-${p.id}`}
       className={`relative px-4 sm:px-6 md:px-10 ${horizontal ? "w-screen h-[100svh] shrink-0 flex items-center pt-20" : "py-12 sm:py-16"}`}
     >
-      <div className="mx-auto w-full max-w-[1240px] grid lg:grid-cols-[0.85fr_1.15fr] gap-6 sm:gap-8 lg:gap-14 items-center">
+      <div className="mx-auto w-full max-w-[1200px] grid lg:grid-cols-[0.88fr_1.12fr] gap-6 sm:gap-8 lg:gap-14 items-center">
         <div>
-          <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
-            <span className="font-display text-6xl sm:text-7xl lg:text-8xl font-light leading-none" style={{ color: "transparent", WebkitTextStroke: "1.5px #2a2831" }} aria-hidden>
+          <div className="flex items-baseline gap-4 mb-3 sm:mb-4 border-b border-ink/12 pb-3">
+            <span className="font-display text-5xl sm:text-6xl font-light leading-none text-ink/35" aria-hidden>
               {p.index}
             </span>
-            <span className="chip" style={{ ["--chip" as string]: p.tone }}>
+            <span className="font-mono text-xs uppercase tracking-wider text-ink-soft font-semibold">
               {p.kind === "game" ? "Game & 3D Modeling" : "Full-Stack Software"}
             </span>
           </div>
-          <h3 id={`p-${p.id}`} className="font-display text-[clamp(1.75rem,3.4vw,3.1rem)] leading-[1.04] font-semibold tracking-tight">
+          <h3 id={`p-${p.id}`} className="font-display text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.06] font-semibold tracking-tight">
             {p.title}
           </h3>
-          <p className="mt-2.5 sm:mt-3 text-ink-soft leading-relaxed max-w-md text-[0.95rem] sm:text-[1.02rem]">{p.summary}</p>
-          <ul className="mt-3.5 sm:mt-4 grid gap-2 text-[0.88rem] sm:text-[0.93rem]">
+          <p className="mt-3 text-ink-soft leading-relaxed max-w-md text-[0.95rem] sm:text-[1.02rem]">{p.summary}</p>
+          <ul className="mt-4 grid gap-2 text-[0.88rem] sm:text-[0.93rem]">
             {p.points.map((pt) => (
               <li key={pt} className="flex gap-2.5 items-start">
-                <span aria-hidden className="mt-2 w-1.5 h-1.5 rounded-full shrink-0" style={{ background: "var(--color-ink)" }} />
+                <span aria-hidden className="font-mono text-xs text-ink-soft shrink-0 mt-0.5">—</span>
                 <span>{pt}</span>
               </li>
             ))}
           </ul>
-          <ul className="mt-4 sm:mt-5 flex flex-wrap gap-1.5 sm:gap-2" aria-label="Technologies used">
-            {p.stack.map((s) => (
-              <li key={s} className="chip" style={{ ["--chip" as string]: p.tone }}>
-                {s}
-              </li>
-            ))}
-          </ul>
           {(p.links.github || p.links.live || p.links.video) ? (
-            <div className="mt-5 sm:mt-6 flex flex-wrap gap-2 sm:gap-2.5">
+            <div className="mt-5 sm:mt-6 flex flex-wrap gap-2.5">
               <LinkSlot label="GitHub" href={p.links.github} />
               <LinkSlot label="Live App" href={p.links.live} />
               <LinkSlot label="Walkthrough" href={p.links.video} />
@@ -122,7 +112,7 @@ function ProjectPanel({ p, horizontal }: { p: Project; horizontal: boolean }) {
         <div data-pvis className="min-w-0">
           {p.image ? (
             <figure>
-              <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" className="w-full rounded-2xl paper" />
+              <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" className="w-full rounded-[4px] paper" />
             </figure>
           ) : (
             <ProjectDossier p={p} />
@@ -203,8 +193,7 @@ export function Projects() {
                 tone="var(--color-peach)"
                 title={
                   <>
-                    Featured Projects,
-                    <br />
+                    Selected Projects, <br />
                     <em className="font-light text-lav-deep">crafted with care.</em>
                   </>
                 }
@@ -220,12 +209,12 @@ export function Projects() {
 
         {horizontal && (
           <div className="absolute left-0 right-0 bottom-5 px-10 pointer-events-none" aria-hidden>
-            <div className="mx-auto max-w-[1240px] flex items-center gap-4">
+            <div className="mx-auto max-w-[1200px] flex items-center gap-4">
               <span className="font-mono text-xs w-14">
                 <span ref={counter}>00</span> / {String(PROJECTS.length).padStart(2, "0")}
               </span>
-              <div className="flex-1 h-1.5 rounded-full well !rounded-full overflow-hidden">
-                <div ref={bar} className="h-full origin-left bg-lav-deep rounded-full transition-transform duration-75" style={{ transform: "scaleX(0)" }} />
+              <div className="flex-1 h-[2px] bg-ink/15 overflow-hidden">
+                <div ref={bar} className="h-full origin-left bg-lav-deep transition-transform duration-75" style={{ transform: "scaleX(0)" }} />
               </div>
             </div>
           </div>

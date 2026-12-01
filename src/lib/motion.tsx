@@ -7,7 +7,45 @@ export function getLenis(): Lenis | null {
   return globalLenis;
 }
 
-export function smoothScrollTo(target: string | HTMLElement | number, offset = -40) {
+function computeSectionScrollY(targetEl: HTMLElement, explicitOffset?: number): number {
+  const scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+
+  // If element is inside a GSAP ScrollTrigger pin-spacer, measure the spacer's true document position
+  const pinSpacer = targetEl.closest(".pin-spacer") as HTMLElement | null;
+  const isPinnedSection = !!pinSpacer || !!targetEl.querySelector(".pin-spacer");
+
+  if (isPinnedSection) {
+    const anchor = pinSpacer ?? (targetEl.querySelector(".pin-spacer") as HTMLElement);
+    const spacerTop = anchor.getBoundingClientRect().top + scrollTop;
+
+    // For Notes (#about), scrub into the open-book frame (~82% of pin travel) so content is open and readable immediately
+    if (targetEl.id === "about") {
+      const extraPinTravel = Math.max(0, anchor.offsetHeight - targetEl.offsetHeight);
+      return Math.max(0, Math.round(spacerTop + extraPinTravel * 0.82));
+    }
+
+    // Other pinned 100svh sections (#work) align flush at top: 0
+    return Math.max(0, Math.round(spacerTop));
+  }
+
+  const rect = targetEl.getBoundingClientRect();
+  const elTop = rect.top + scrollTop;
+
+  if (typeof explicitOffset === "number") {
+    return Math.max(0, Math.round(elTop + explicitOffset));
+  }
+
+  // Native section alignment: place the section's visual content start cleanly below the floating navbar (~92px from top)
+  const style = window.getComputedStyle(targetEl);
+  const padTop = parseFloat(style.paddingTop) || 0;
+  const contentTop = elTop + padTop;
+  const targetY = Math.round(contentTop - 92);
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+  return Math.max(0, Math.min(maxScroll, targetY));
+}
+
+export function smoothScrollTo(target: string | HTMLElement | number, offset?: number) {
   let targetEl: HTMLElement | null = null;
   if (typeof target === "string") {
     targetEl = document.querySelector(target);
@@ -15,52 +53,58 @@ export function smoothScrollTo(target: string | HTMLElement | number, offset = -
     targetEl = target;
   }
 
-  // If Lenis is active (desktop with fine pointer)
-  if (globalLenis) {
+  const scrollTargetY =
+    typeof target === "number"
+      ? Math.max(0, target)
+      : targetEl
+        ? computeSectionScrollY(targetEl, offset)
+        : null;
+
+  if (globalLenis && scrollTargetY !== null) {
     try {
-      if (typeof target === "number") {
-        globalLenis.scrollTo(target, {
-          offset,
-          duration: 1.1,
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        });
-        return;
-      }
-      if (targetEl) {
-        globalLenis.scrollTo(targetEl, {
-          offset,
-          duration: 1.1,
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        });
-        return;
-      }
+      globalLenis.resize();
+      globalLenis.scrollTo(scrollTargetY, {
+        duration: 0.95,
+        lock: true,
+        force: true,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        onComplete: () => {
+          if (!targetEl) return;
+          const settledY = computeSectionScrollY(targetEl, offset);
+          if (Math.abs(settledY - scrollTargetY) > 12) {
+            globalLenis?.resize();
+            globalLenis?.scrollTo(settledY, { duration: 0.3, lock: true, force: true });
+          }
+        },
+      });
+      return;
     } catch {
       // Fallback below
     }
   }
 
-  // Native smooth scroll fallback for mobile, reduced-motion, or when Lenis is not active
-  if (typeof target === "number") {
-    window.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
-  } else if (targetEl) {
-    const targetTop = targetEl.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) + offset;
-    window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+  if (scrollTargetY !== null) {
+    window.scrollTo({ top: scrollTargetY, behavior: "smooth" });
   } else if (typeof target === "string" && target.startsWith("#")) {
-    // Micro-retry in case target is currently mounting
     setTimeout(() => {
       const retryEl = document.querySelector(target) as HTMLElement | null;
-      if (retryEl) {
-        if (globalLenis) {
-          try {
-            globalLenis.scrollTo(retryEl, { offset, duration: 1.1 });
-            return;
-          } catch {
-            // ignore
-          }
+      if (!retryEl) return;
+      const retryY = computeSectionScrollY(retryEl, offset);
+      if (globalLenis) {
+        try {
+          globalLenis.resize();
+          globalLenis.scrollTo(retryY, {
+            duration: 0.95,
+            lock: true,
+            force: true,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          });
+          return;
+        } catch {
+          // ignore
         }
-        const retryTop = retryEl.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) + offset;
-        window.scrollTo({ top: Math.max(0, retryTop), behavior: "smooth" });
       }
+      window.scrollTo({ top: retryY, behavior: "smooth" });
     }, 100);
   }
 }
@@ -98,6 +142,7 @@ function detectPerformanceTier(): PerformanceTier {
 
 type MotionState = {
   reduced: boolean;
+  isDesktop: boolean;
   userOff: boolean;
   tier: PerformanceTier;
   toggle: () => void;
@@ -106,50 +151,39 @@ type MotionState = {
 
 const Ctx = createContext<MotionState>({
   reduced: false,
+  isDesktop: false,
   userOff: false,
   tier: "high",
-  toggle: () => {},
+  toggle: () => { },
   lenis: null,
 });
 
 const isRealDesktop = () => {
   if (typeof window === "undefined") return false;
-  return window.innerWidth >= 900 && window.matchMedia("(min-width: 900px) and (pointer: fine)").matches;
+  return window.innerWidth >= 900 && window.matchMedia("(min-width: 900px)").matches;
 };
 
 export function MotionProvider({ children }: { children: ReactNode }) {
-  const [tier, setTier] = useState<PerformanceTier>(detectPerformanceTier);
+  const [tier] = useState<PerformanceTier>(detectPerformanceTier);
   const [isDesktop, setIsDesktop] = useState(isRealDesktop);
-  const [reduced, setReduced] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false
-  );
   const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
 
-  // Monitor screen size & pointer changes dynamically
+  // Monitor screen size changes dynamically (GSAP scrollscrub + Lenis strictly at >= 900px desktop)
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(min-width: 900px) and (pointer: fine)");
+    const mq = window.matchMedia("(min-width: 900px)");
     const onChange = () => setIsDesktop(isRealDesktop());
     mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  // Monitor prefers-reduced-motion changes dynamically
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => {
-      const isReduced = mq.matches;
-      setReduced(isReduced);
-      if (isReduced) setTier("low");
+    window.addEventListener("resize", onChange, { passive: true });
+    return () => {
+      mq.removeEventListener("change", onChange);
+      window.removeEventListener("resize", onChange);
     };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // Dedicated Desktop-Only Lenis Smooth Scrolling Engine (Native touch scrolling on mobile)
+  // Dedicated Desktop-Only Lenis Smooth Scrolling Engine (Native touch scrolling on mobile/tablet < 900px)
   useEffect(() => {
-    if (typeof window === "undefined" || !isDesktop || reduced) {
+    if (typeof window === "undefined" || !isDesktop) {
       setLenisInstance(null);
       globalLenis = null;
       return;
@@ -170,13 +204,15 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       const isBalanced = tier === "balanced";
 
       const lenis = new Lenis({
-        duration: isLow ? 0.85 : isBalanced ? 1.05 : 1.2,
+        duration: isLow ? 0.85 : isBalanced ? 1.05 : 1.15,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: "vertical",
         gestureOrientation: "vertical",
         smoothWheel: true,
         wheelMultiplier: 1.0,
         infinite: false,
+        stopInertiaOnNavigate: true,
+        respectReducedMotion: false,
       });
 
       globalLenis = lenis;
@@ -190,8 +226,17 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       gsap.ticker.add(updateLenis);
       gsap.ticker.lagSmoothing(0);
 
-      // Intercept in-page anchor clicks for smooth scroll on desktop
+      // Keep ScrollTrigger trigger/pin coordinates synced as lazy sections mount or resize
+      let refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 300);
+      const ro = new ResizeObserver(() => {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 180);
+      });
+      ro.observe(document.body);
+
+      // Intercept unhandled in-page anchor clicks for unified centered smooth scroll on desktop
       const handleAnchorClick = (e: MouseEvent) => {
+        if (e.defaultPrevented) return;
         const target = (e.target as HTMLElement).closest("a");
         if (!target) return;
         const href = target.getAttribute("href");
@@ -199,17 +244,15 @@ export function MotionProvider({ children }: { children: ReactNode }) {
           const el = document.querySelector(href);
           if (el) {
             e.preventDefault();
-            lenis.scrollTo(el as HTMLElement, {
-              offset: -60,
-              duration: 1.2,
-              easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            });
+            smoothScrollTo(el as HTMLElement);
           }
         }
       };
       document.addEventListener("click", handleAnchorClick);
 
       cleanupFn = () => {
+        clearTimeout(refreshTimer);
+        ro.disconnect();
         document.removeEventListener("click", handleAnchorClick);
         gsap.ticker.remove(updateLenis);
         lenis.destroy();
@@ -222,15 +265,15 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       active = false;
       if (cleanupFn) cleanupFn();
     };
-  }, [isDesktop, tier, reduced]);
+  }, [isDesktop, tier]);
 
   useEffect(() => {
     document.documentElement.classList.remove("no-motion");
   }, []);
 
   const value = useMemo(
-    () => ({ reduced, userOff: false, tier, toggle: () => {}, lenis: lenisInstance }),
-    [reduced, tier, lenisInstance]
+    () => ({ reduced: false, isDesktop, userOff: false, tier, toggle: () => { }, lenis: lenisInstance }),
+    [isDesktop, tier, lenisInstance]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -244,15 +287,11 @@ export function useScrollScope(
   setup: (info: { desktop: boolean; root: HTMLElement; gsap: any }) => void | (() => void),
   deps: unknown[] = []
 ) {
-  const { reduced, tier } = useMotion();
+  const { isDesktop } = useMotion();
 
   useEffect(() => {
     const root = scope.current;
-    if (!root || reduced) return;
-
-    // Mobile / touch devices or low-performance tier: native 60fps layout with zero JS scroll overhead
-    const isFineDesktop = isRealDesktop();
-    if (!isFineDesktop || tier === "low") return;
+    if (!root || !isDesktop) return;
 
     let active = true;
     let mm: any = null;
@@ -265,7 +304,9 @@ export function useScrollScope(
         mm = gsap.matchMedia(root);
         mm.add({ desktop: "(min-width: 900px)" }, (ctx: any) => {
           const { desktop } = ctx.conditions as { desktop: boolean };
+          if (!desktop) return;
           cleanupFn = setup({ desktop, root, gsap });
+          ScrollTrigger.refresh();
         });
       }
     );
@@ -276,7 +317,7 @@ export function useScrollScope(
       if (cleanupFn) cleanupFn();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced, tier, ...deps]);
+  }, [isDesktop, ...deps]);
 }
 
 export function revealAll(root: HTMLElement, selector = "[data-reveal]", customGsap?: any) {

@@ -4,17 +4,17 @@ import { sfx } from "@/lib/sfx";
 import { Magnetic } from "@/components/ui/Magnetic";
 
 const TOPICS = [
-  { id: "collab", label: "💼 Collaboration" },
-  { id: "mern", label: "🚀 MERN Project" },
-  { id: "game3d", label: "🎮 Game / 3D Art" },
-  { id: "hello", label: "☕ Just Say Hi" },
+  { id: "collab", label: "Collaboration" },
+  { id: "mern", label: "MERN Project" },
+  { id: "game3d", label: "Game / 3D Art" },
+  { id: "hello", label: "Just Say Hi" },
 ];
 
 export function ContactForm() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    topic: "💼 Collaboration",
+    topic: "Collaboration",
     message: "",
   });
 
@@ -27,7 +27,7 @@ export function ContactForm() {
   };
 
   const handleTopicSelect = (label: string) => {
-    sfx.click();
+    sfx.tab();
     setFormData((prev) => ({ ...prev, topic: label }));
   };
 
@@ -36,7 +36,7 @@ export function ContactForm() {
     if (status === "sending") return;
 
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      sfx.thud();
+      sfx.bad();
       setErrorMessage("Please fill in your name, email, and message.");
       setStatus("error");
       return;
@@ -44,7 +44,7 @@ export function ContactForm() {
 
     setStatus("sending");
     setErrorMessage("");
-    sfx.click();
+    sfx.click("primary");
 
     const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
     const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
@@ -76,7 +76,7 @@ export function ContactForm() {
       }
 
       setStatus("success");
-      sfx.win();
+      sfx.paper();
     } catch (err: unknown) {
       console.error("[EmailJS] Mail failed to send:", err);
       setStatus("error");
@@ -85,16 +85,16 @@ export function ContactForm() {
           ? err.message
           : "Mail failed to send. Please check your connection or try again."
       );
-      sfx.thud();
+      sfx.bad();
     }
   };
 
   const handleReset = () => {
-    sfx.click();
+    sfx.paper();
     setFormData({
       name: "",
       email: "",
-      topic: "💼 Collaboration",
+      topic: "Collaboration",
       message: "",
     });
     setStatus("idle");
@@ -102,18 +102,18 @@ export function ContactForm() {
   };
 
   return (
-    <div className="rounded-2xl sm:rounded-3xl p-5 sm:p-7 md:p-8 bg-ivory/[0.06] border border-ivory/15 backdrop-blur-md shadow-2xl relative">
+    <div className="rounded-[6px] p-5 sm:p-7 md:p-8 bg-ivory/[0.03] border border-ivory/15 relative">
       {status === "success" ? (
-        <div className="py-8 sm:py-12 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-300">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-sage/20 border-2 border-sage/40 grid place-items-center text-3xl sm:text-4xl shadow-inner mb-4">
-            ✨
+        <div className="py-8 sm:py-12 flex flex-col items-center text-center animate-in fade-in duration-200">
+          <div className="w-12 h-12 rounded-[4px] bg-sage/20 border border-sage/40 grid place-items-center font-mono text-lg text-sage font-bold mb-4">
+            ✓
           </div>
           <h3 className="font-display text-2xl sm:text-3xl font-bold text-ivory tracking-tight">
-            Message Dispatched!
+            Message Dispatched
           </h3>
           <p className="mt-2 text-sm sm:text-base text-ivory/75 max-w-md leading-relaxed">
-            Thank you, <strong className="text-butter">{formData.name}</strong>. Your message regarding{" "}
-            <span className="text-lav font-medium">"{formData.topic}"</span> has been routed directly to Sushant's inbox.
+            Thank you, <strong className="text-butter">{formData.name}</strong>. Your note regarding{" "}
+            <span className="text-ivory font-medium">"{formData.topic}"</span> has been sent to Sushant.
           </p>
 
           <div className="mt-6 flex items-center gap-3">
@@ -130,10 +130,10 @@ export function ContactForm() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
-          {/* Topic Pills */}
+          {/* Topic Tabs */}
           <div>
             <label className="block eyebrow !text-ivory/60 mb-2">
-              SELECT TOPIC
+              Topic
             </label>
             <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {TOPICS.map((t) => {
@@ -143,11 +143,10 @@ export function ContactForm() {
                     key={t.id}
                     type="button"
                     onClick={() => handleTopicSelect(t.label)}
-                    className={`text-xs sm:text-[0.78rem] font-sans px-3 py-1.5 rounded-xl border transition-all duration-150 ${
-                      isSelected
-                        ? "bg-ivory text-ink font-semibold border-white shadow-sm scale-[1.02]"
-                        : "bg-ivory/[0.04] text-ivory/75 border-ivory/15 hover:bg-ivory/[0.09] hover:text-ivory"
-                    }`}
+                    className={`text-xs sm:text-[0.78rem] font-mono px-3 py-1.5 rounded-[4px] border transition-colors cursor-pointer ${isSelected
+                      ? "bg-ivory text-ink font-semibold border-ivory"
+                      : "bg-transparent text-ivory/75 border-ivory/20 hover:border-ivory/45 hover:text-ivory"
+                      }`}
                   >
                     {t.label}
                   </button>
@@ -160,7 +159,7 @@ export function ContactForm() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
             <div>
               <label htmlFor="contact-name" className="block eyebrow !text-ivory/60 mb-1.5">
-                YOUR NAME *
+                Name *
               </label>
               <input
                 id="contact-name"
@@ -171,13 +170,13 @@ export function ContactForm() {
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="Jane Doe"
-                className="w-full bg-ivory/[0.07] border border-ivory/15 rounded-xl px-3.5 py-2.5 sm:py-3 text-ivory placeholder:text-ivory/30 text-sm focus:border-lav focus:bg-ivory/[0.12] focus:ring-2 focus:ring-lav/20 outline-none transition-all"
+                className="w-full bg-ivory/[0.05] border border-ivory/20 rounded-[4px] px-3.5 py-2.5 sm:py-3 text-ivory placeholder:text-ivory/35 text-sm focus:border-butter focus:bg-ivory/[0.09] outline-none transition-colors"
               />
             </div>
 
             <div>
               <label htmlFor="contact-email" className="block eyebrow !text-ivory/60 mb-1.5">
-                YOUR EMAIL *
+                Email *
               </label>
               <input
                 id="contact-email"
@@ -188,7 +187,7 @@ export function ContactForm() {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="jane@example.com"
-                className="w-full bg-ivory/[0.07] border border-ivory/15 rounded-xl px-3.5 py-2.5 sm:py-3 text-ivory placeholder:text-ivory/30 text-sm focus:border-lav focus:bg-ivory/[0.12] focus:ring-2 focus:ring-lav/20 outline-none transition-all"
+                className="w-full bg-ivory/[0.05] border border-ivory/20 rounded-[4px] px-3.5 py-2.5 sm:py-3 text-ivory placeholder:text-ivory/35 text-sm focus:border-butter focus:bg-ivory/[0.09] outline-none transition-colors"
               />
             </div>
           </div>
@@ -197,7 +196,7 @@ export function ContactForm() {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="contact-message" className="eyebrow !text-ivory/60">
-                MESSAGE *
+                Message *
               </label>
               <span className="font-mono text-[0.65rem] text-ivory/40">
                 {formData.message.length}/1000
@@ -212,7 +211,7 @@ export function ContactForm() {
               value={formData.message}
               onChange={handleChange}
               placeholder="Tell me about your project, idea, timeline, or just say hello..."
-              className="w-full bg-ivory/[0.07] border border-ivory/15 rounded-xl px-3.5 py-2.5 sm:py-3 text-ivory placeholder:text-ivory/30 text-sm focus:border-lav focus:bg-ivory/[0.12] focus:ring-2 focus:ring-lav/20 outline-none transition-all resize-none leading-relaxed"
+              className="w-full bg-ivory/[0.05] border border-ivory/20 rounded-[4px] px-3.5 py-2.5 sm:py-3 text-ivory placeholder:text-ivory/35 text-sm focus:border-butter focus:bg-ivory/[0.09] outline-none transition-colors resize-none leading-relaxed"
             />
           </div>
 
@@ -220,9 +219,9 @@ export function ContactForm() {
           {status === "error" && errorMessage && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-peach-deep/20 border border-peach-deep/40 text-peach text-xs font-mono flex items-center gap-2 animate-in fade-in duration-200"
+              className="p-3 rounded-[4px] bg-peach-deep/20 border border-peach-deep/40 text-peach text-xs font-mono flex items-center gap-2 animate-in fade-in duration-200"
             >
-              <span>⚠</span>
+              <span>!</span>
               <span>{errorMessage}</span>
             </div>
           )}
@@ -233,9 +232,8 @@ export function ContactForm() {
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className={`key key-butter !text-sm !py-3 !px-7 font-bold flex items-center gap-2 transition-all ${
-                  status === "sending" ? "opacity-70 cursor-wait" : "hover:scale-[1.02] active:scale-[0.98]"
-                }`}
+                className={`key key-butter !text-sm !py-3 !px-7 font-bold flex items-center gap-2 ${status === "sending" ? "opacity-70 cursor-wait" : ""
+                  }`}
               >
                 {status === "sending" ? (
                   <>
@@ -244,8 +242,8 @@ export function ContactForm() {
                   </>
                 ) : (
                   <>
-                    <span>✉</span>
                     <span>Send Mail</span>
+                    <span aria-hidden>→</span>
                   </>
                 )}
               </button>

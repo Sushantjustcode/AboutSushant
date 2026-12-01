@@ -130,7 +130,7 @@ export function Contact() {
         const nextBest = Math.max(b, next);
         try {
           localStorage.setItem("sushant_football_best", String(nextBest));
-        } catch {}
+        } catch { }
         return nextBest;
       });
 
@@ -148,28 +148,24 @@ export function Contact() {
       ref={root}
       id="contact"
       aria-labelledby="contact-title"
-      className="relative mt-12 text-ivory rounded-t-[36px] sm:rounded-t-[44px] md:rounded-t-[72px] px-4 sm:px-6 md:px-10 pt-16 sm:pt-24 pb-10 sm:pb-12 overflow-hidden shadow-2xl"
+      className="relative mt-12 text-ivory px-4 sm:px-6 md:px-10 pt-16 sm:pt-20 pb-10 sm:pb-12 overflow-hidden border-t-2 border-ink"
       style={{
         background: "radial-gradient(120% 80% at 80% 0%, #3d3a55 0%, #2a2831 55%, #18221c 100%)",
       }}
     >
       <div className="mx-auto max-w-[1100px]">
         {/* Two-column layout: Left details & Right form */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-          {/* Left Column: Natural Badge, Title, Resume & Direct Socials */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+          {/* Left Column: Status, Title, Resume & Direct Socials */}
           <div className="lg:col-span-5 flex flex-col justify-center">
-            {/* Small Natural Available for work badge */}
-            <div data-reveal className="mb-4">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono text-ivory/80 bg-ivory/[0.08] border border-ivory/15">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                Available for work
-              </span>
+            <div data-reveal className="mb-4 flex items-center gap-2.5 font-mono text-xs text-ivory/70">
+              <span className="w-2 h-2 bg-lav inline-block" aria-hidden />
+              <span>STATUS — OPEN TO ROLES &amp; COLLABORATION</span>
             </div>
 
-            <h2 id="contact-title" data-reveal className="font-display text-[clamp(2.4rem,6vw,5.2rem)] leading-[0.94] tracking-tighter font-semibold">
-              Let's build
-              <br />
-              <em className="font-light text-lav">something great.</em>
+            <h2 id="contact-title" data-reveal className="font-display text-[clamp(2.3rem,5.5vw,4.4rem)] leading-[0.98] tracking-tight font-semibold">
+              Start a <br />
+              <em className="font-light text-lav">conversation.</em>
             </h2>
 
             <p data-reveal className="mt-4 sm:mt-5 text-ivory/75 text-base sm:text-lg leading-relaxed">
@@ -183,7 +179,7 @@ export function Contact() {
                   type="button"
                   className="key key-butter !text-sm sm:!text-base !px-6 !py-3 font-semibold"
                   onClick={() => {
-                    sfx.win();
+                    sfx.click("primary");
                     downloadResume();
                   }}
                 >
@@ -194,15 +190,14 @@ export function Contact() {
 
             {/* Social Links */}
             <div data-reveal className="mt-8 pt-6 border-t border-ivory/15">
-              <span className="eyebrow !text-ivory/50 block mb-3">Connect</span>
-              <div className="flex flex-wrap gap-3">
+              <span className="eyebrow !text-ivory/50 block mb-3">Direct Channels</span>
+              <div className="flex flex-wrap gap-2.5">
                 <a
                   href={`mailto:${CONTACT.email}`}
                   onClick={() => sfx.click()}
-                  className="key key-sm !px-4 !py-2.5 !text-xs sm:!text-sm flex items-center gap-2"
+                  className="key key-sm !px-3.5 !py-2 !text-xs sm:!text-sm flex items-center gap-2"
                   title="Send direct email"
                 >
-                  <span className="text-sm">✉</span>
                   <span>{CONTACT.email}</span>
                 </a>
 
@@ -211,11 +206,11 @@ export function Contact() {
                   target="_blank"
                   rel="noreferrer noopener"
                   onClick={() => sfx.click()}
-                  className="key key-sm !px-4 !py-2.5 !text-xs sm:!text-sm flex items-center gap-2"
+                  className="key key-sm !px-3.5 !py-2 !text-xs sm:!text-sm flex items-center gap-2"
                 >
                   <span className="font-mono font-bold text-sage-deep">&lt;/&gt;</span>
                   <span>GitHub</span>
-                  <span aria-hidden className="text-ivory/50 text-xs">↗</span>
+                  <span aria-hidden className="text-ink-soft text-xs">↗</span>
                 </a>
 
                 <a
@@ -223,11 +218,11 @@ export function Contact() {
                   target="_blank"
                   rel="noreferrer noopener"
                   onClick={() => sfx.click()}
-                  className="key key-sm !px-4 !py-2.5 !text-xs sm:!text-sm flex items-center gap-2"
+                  className="key key-sm !px-3.5 !py-2 !text-xs sm:!text-sm flex items-center gap-2"
                 >
                   <span className="font-mono font-bold text-lav-deep">in</span>
                   <span>LinkedIn</span>
-                  <span aria-hidden className="text-ivory/50 text-xs">↗</span>
+                  <span aria-hidden className="text-ink-soft text-xs">↗</span>
                 </a>
               </div>
             </div>
@@ -247,10 +242,10 @@ export function Contact() {
               onClick={() => {
                 window.dispatchEvent(new CustomEvent("trigger-konami"));
               }}
-              className="font-display text-lg sm:text-xl tracking-tight text-ivory/80 font-medium cursor-pointer hover:text-lav transition-colors"
-              title="Tap for a secret retro surprise!"
+              className="font-display text-lg sm:text-xl tracking-tight text-ivory/85 font-medium cursor-pointer hover:text-butter transition-colors"
+              title="Tap for a secret retro surprise"
             >
-              sushant ✨
+              sushant
             </span>
           </div>
 
@@ -259,7 +254,7 @@ export function Contact() {
             <div
               onClick={handleKick}
               className="relative w-32 h-20 sm:h-24 flex items-end justify-center cursor-pointer select-none touch-manipulation group"
-              title="Tap to juggle the football!"
+              title="Tap to juggle the football"
               role="button"
               tabIndex={0}
               aria-label={`Juggling football: ${kicks} kicks, ${streak} streak, ${bestStreak} best`}
@@ -270,20 +265,24 @@ export function Contact() {
                 }
               }}
             >
-              <div className="absolute bottom-0 w-16 h-1 bg-emerald-500/80 rounded-full pointer-events-none" />
+              <div className="absolute bottom-0 w-16 h-[2px] bg-sage/60 pointer-events-none" />
 
               <div
                 ref={ballRef}
-                className="text-2xl sm:text-3xl leading-none select-none inline-block will-change-transform pb-1 pointer-events-none"
+                className="w-8 h-8 sm:w-9 sm:h-9 select-none inline-block will-change-transform pb-1 pointer-events-none"
                 style={{ transformOrigin: "center center" }}
               >
-                ⚽
+                <svg viewBox="0 0 36 36" className="w-full h-full" aria-hidden="true">
+                  <circle cx="18" cy="18" r="16" fill="#fbf7ee" stroke="#2a2831" strokeWidth="2" />
+                  <polygon points="18,10 24,14.5 21.5,21.5 14.5,21.5 12,14.5" fill="#2a2831" />
+                  <path d="M18 10V2M24 14.5L32 12M21.5 21.5L27 29M14.5 21.5L9 29M12 14.5L4 12" stroke="#2a2831" strokeWidth="1.6" />
+                </svg>
               </div>
             </div>
 
             <div className="font-mono text-xs text-center select-none mt-1 sm:mt-2 h-5 flex items-center justify-center min-w-[140px]">
               {droppedAlert ? (
-                <span className="text-peach font-medium animate-pulse">turf! streak reset</span>
+                <span className="text-peach font-medium">turf! streak reset</span>
               ) : streak > 0 ? (
                 <span className="text-butter font-semibold">
                   streak: {streak} {bestStreak > 1 ? `· best: ${bestStreak}` : ""}
@@ -301,7 +300,7 @@ export function Contact() {
             type="button"
             className="key key-sm"
             onClick={() => {
-              sfx.click();
+              sfx.navTap();
               smoothScrollTo(0);
             }}
           >

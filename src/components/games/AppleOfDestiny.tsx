@@ -1,177 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { sfx } from "@/lib/sfx";
 
 // Canvas virtual dimensions
 const W = 800;
 const H = 460;
 const GRAVITY = 580;
 
-// Sound synthesizer using Web Audio API for 100% reliability and zero asset latency
-class SoundEngine {
-  private ctx: AudioContext | null = null;
-  public enabled = true;
-
-  private getCtx(): AudioContext | null {
-    if ((!this.ctx || this.ctx.state === "closed") && typeof window !== "undefined") {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        try {
-          this.ctx = new AudioCtx();
-        } catch {
-          this.ctx = null;
-        }
-      }
-    }
-    if (this.ctx && this.ctx.state === "suspended") {
-      this.ctx.resume().catch(() => {});
-    }
-    if (this.ctx && this.ctx.state === "closed") {
-      return null;
-    }
-    return this.ctx;
-  }
-
-  // Whoosh on throw
-  throw() {
-    if (!this.enabled) return;
-    const ctx = this.getCtx();
-    if (!ctx) return;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    const now = ctx.currentTime;
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(340, now);
-    osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
-
-    gain.gain.setValueAtTime(0.3, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.18);
-  }
-
-  // Crunchy, satisfying apple slice / pop hit
-  appleHit() {
-    if (!this.enabled) return;
-    const ctx = this.getCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-
-    // Crisp high pop
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(880, now);
-    osc.frequency.exponentialRampToValueAtTime(1320, now + 0.08);
-    gain.gain.setValueAtTime(0.5, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.22);
-
-    // Chime overtone
-    const chime = ctx.createOscillator();
-    const chimeGain = ctx.createGain();
-    chime.type = "sine";
-    chime.frequency.setValueAtTime(1760, now + 0.05);
-    chimeGain.gain.setValueAtTime(0.35, now + 0.05);
-    chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-    chime.connect(chimeGain);
-    chimeGain.connect(ctx.destination);
-    chime.start(now + 0.05);
-    chime.stop(now + 0.35);
-  }
-
-  // Comical realistic body impact thud
-  bodyHit() {
-    if (!this.enabled) return;
-    const ctx = this.getCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(160, now);
-    osc.frequency.exponentialRampToValueAtTime(45, now + 0.26);
-
-    gain.gain.setValueAtTime(0.48, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.26);
-  }
-
-  // Ground embed thud
-  groundHit() {
-    if (!this.enabled) return;
-    const ctx = this.getCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(110, now);
-    osc.frequency.exponentialRampToValueAtTime(30, now + 0.12);
-
-    gain.gain.setValueAtTime(0.35, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.12);
-  }
-
-  // Soft organic pop/thud when apple drops and bounces on grass
-  appleBounce() {
-    if (!this.enabled) return;
-    const ctx = this.getCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(260, now);
-    osc.frequency.exponentialRampToValueAtTime(110, now + 0.12);
-    gain.gain.setValueAtTime(0.2, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.12);
-  }
-
-  // Victory Fanfare
-  victory() {
-    if (!this.enabled) return;
-    const ctx = this.getCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
-    notes.forEach((freq, idx) => {
-      const t = now + idx * 0.08;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, t);
-      gain.gain.setValueAtTime(0.25, t);
-      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + 0.25);
-    });
-  }
-}
-
-const sounds = new SoundEngine();
+// Route game audio cleanly through the centralized wooden desk SoundManager
+let localSoundEnabled = true;
+const sounds = {
+  throw: () => localSoundEnabled && sfx.whoosh(),
+  appleHit: () => localSoundEnabled && sfx.appleHit(),
+  bodyHit: () => localSoundEnabled && sfx.bad(),
+  groundHit: () => localSoundEnabled && sfx.thud(),
+  appleBounce: () => localSoundEnabled && sfx.pop(),
+  victory: () => localSoundEnabled && sfx.win(),
+};
 
 // Procedural Terrain Props
 interface GroundProp {
@@ -677,8 +521,9 @@ export function AppleOfDestiny() {
 
   const toggleSound = () => {
     setSoundOn((s) => {
-      sounds.enabled = !s;
-      return !s;
+      const next = !s;
+      localSoundEnabled = next;
+      return next;
     });
   };
 
@@ -1691,36 +1536,29 @@ export function AppleOfDestiny() {
   return (
     <div className="w-full flex flex-col items-center select-none font-sans">
       {/* Arcade Header HUD: Ultra-compact, single-line on mobile to maximize canvas height */}
-      {/* Mobile Bar (< sm): Strict 1-row, beautifully organized layout maximizing canvas height */}
+      {/* Mobile Bar (< sm) */}
       <div className="w-full flex items-center justify-between gap-1 mb-1.5 px-0.5 sm:hidden text-xs">
-        {/* Left: Distance & Wind in tight chips */}
-        <div className="flex items-center gap-1 min-w-0">
-          <span className="chip !text-[0.62rem] !py-0.5 !px-1.5 font-mono bg-lav/30 border border-lav-deep/20 font-bold shrink-0">
-            🎯 {targetDistanceMeters}m
-          </span>
-          <div
-            className="chip !text-[0.62rem] !py-0.5 !px-1.5 font-mono bg-butter/30 border border-butter-deep/20 font-bold shrink-0"
-            title="Crosswind velocity"
-          >
-            💨 {windDisplay > 0 ? `▶${windDisplay}` : windDisplay < 0 ? `◀${Math.abs(windDisplay)}` : "CALM"}
-          </div>
-        </div>
-
-        {/* Center: Streak & Score */}
-        <div className="flex items-center gap-1 font-mono text-[0.68rem] font-bold text-ink shrink-0">
-          <span className="text-lav-deep">{streak}🔥</span>
+        <div className="flex items-center gap-2 font-mono text-[0.66rem] font-bold text-ink min-w-0">
+          <span className="shrink-0">DIST {targetDistanceMeters}m</span>
           <span className="opacity-30">|</span>
-          <span className="text-sage-deep">{score}★</span>
+          <span className="shrink-0" title="Crosswind velocity">
+            WIND {windDisplay > 0 ? `▶${windDisplay}` : windDisplay < 0 ? `◀${Math.abs(windDisplay)}` : "0"}
+          </span>
         </div>
 
-        {/* Right: Sound & New Range */}
+        <div className="flex items-center gap-1.5 font-mono text-[0.68rem] font-bold text-ink shrink-0">
+          <span>ST {streak}</span>
+          <span className="opacity-30">|</span>
+          <span>SC {score}</span>
+        </div>
+
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={toggleSound}
-            className="key !p-1 text-xs leading-none"
+            className="key !py-1 !px-1.5 font-mono text-[0.65rem] leading-none"
             title={soundOn ? "Mute" : "Unmute"}
           >
-            {soundOn ? "🔊" : "🔇"}
+            {soundOn ? "SFX ON" : "MUTE"}
           </button>
           <button
             onClick={restartRound}
@@ -1735,19 +1573,19 @@ export function AppleOfDestiny() {
 
       {/* Desktop / Tablet Header (>= sm) */}
       <div className="w-full hidden sm:flex items-center justify-between gap-2.5 mb-2.5 px-1 text-xs sm:text-sm">
-        <div className="flex items-center gap-2">
-          <span className="font-display font-bold text-base sm:text-lg text-ink tracking-tight flex items-center gap-1.5">
-            <span>🎯</span> Apple of Destiny
+        <div className="flex items-baseline gap-3">
+          <span className="font-display font-bold text-base sm:text-lg text-ink tracking-tight">
+            Apple of Destiny
           </span>
-          <span className="chip !text-[0.68rem] !py-0.5 !px-2 font-mono bg-lav/30 border border-lav-deep/20 font-bold">
-            Distance: {targetDistanceMeters}m
+          <span className="font-mono text-xs text-ink-soft font-semibold">
+            DIST {targetDistanceMeters}m
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-3">
           {/* Wind indicator */}
           <div
-            className="flex items-center gap-1 font-mono text-xs px-2.5 py-1 rounded-lg well"
+            className="flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-[4px] border border-ink/15 bg-cream"
             title="Current crosswind velocity"
           >
             <span className="text-[0.7rem] text-ink-soft">WIND</span>
@@ -1757,25 +1595,25 @@ export function AppleOfDestiny() {
           </div>
 
           {/* Streak & Score */}
-          <div className="flex items-center gap-1 font-mono text-xs font-bold text-ink">
-            <span className="text-lav-deep">STREAK: {streak}</span>
-            <span className="opacity-40">|</span>
-            <span className="text-sage-deep">SCORE: {score}</span>
+          <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-ink">
+            <span>STREAK {streak}</span>
+            <span className="opacity-35">/</span>
+            <span>SCORE {score}</span>
           </div>
 
           {/* Sound Toggle */}
           <button
             onClick={toggleSound}
-            className="key !px-2 !py-1 text-xs"
+            className="key !px-2 !py-1 font-mono text-[0.7rem]"
             title={soundOn ? "Mute Game Sound" : "Enable Game Sound"}
           >
-            {soundOn ? "🔊" : "🔇"}
+            {soundOn ? "SFX" : "MUTE"}
           </button>
 
           {/* Next / Reset Round */}
           <button
             onClick={restartRound}
-            className="key !px-3 !py-1 text-xs font-bold flex items-center gap-1 hover:scale-105 active:scale-95 transition-transform"
+            className="key !px-3 !py-1 text-xs font-bold flex items-center gap-1"
           >
             <span>↻</span>
             <span>New Range</span>
@@ -1784,7 +1622,7 @@ export function AppleOfDestiny() {
       </div>
 
       {/* Main Interactive Canvas Screen Frame */}
-      <div className="relative w-full aspect-[800/460] rounded-2xl overflow-hidden border-2 border-white/70 shadow-lg cursor-crosshair bg-[#ece7f7] touch-none">
+      <div className="relative w-full aspect-[800/460] rounded-[4px] overflow-hidden border border-ink/25 cursor-crosshair bg-[#ece7f7] touch-none">
         <canvas
           ref={canvasRef}
           onPointerDown={handlePointerDown}
@@ -1796,7 +1634,7 @@ export function AppleOfDestiny() {
 
         {/* Live Aiming HUD overlay during drag */}
         {aimInfo && (
-          <div className="absolute top-3 left-3 pointer-events-none bg-ink/75 backdrop-blur-xs text-white px-3 py-1.5 rounded-lg text-xs font-mono flex items-center gap-3 shadow-md">
+          <div className="absolute top-3 left-3 pointer-events-none bg-ink/85 text-white px-3 py-1.5 rounded-[4px] text-xs font-mono flex items-center gap-3">
             <span>
               ANGLE: <strong className="text-butter">{aimInfo.angle}°</strong>
             </span>
@@ -1806,19 +1644,19 @@ export function AppleOfDestiny() {
           </div>
         )}
 
-        {/* Floating Non-Obstructive Arcade Result Pill Banner - NO screen blur, NO background dimming, 100% crystal clear */}
+        {/* Result Banner */}
         {feedback && (
           <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[94%] sm:max-w-md w-full px-2">
             <div
-              className={`paper !rounded-xl px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-3 shadow-xl border-2 transform animate-in slide-in-from-top-3 duration-200 ${
+              className={`paper !rounded-[4px] px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-3 border ${
                 feedback.success
-                  ? "border-sage-deep/60 ring-2 ring-sage/30 bg-[#f7fbf3]"
-                  : "border-peach-deep/60 ring-2 ring-peach/30 bg-[#fff5f2]"
+                  ? "border-sage-deep bg-[#f7fbf3]"
+                  : "border-peach-deep bg-[#fff5f2]"
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="text-xl sm:text-2xl shrink-0">
-                  {feedback.success ? "🍎✨" : "💀🩹"}
+                <span className="font-mono text-xs font-bold shrink-0 px-1.5 py-0.5 border border-ink/20 rounded-[3px]">
+                  {feedback.success ? "HIT" : "MISS"}
                 </span>
                 <div className="min-w-0">
                   <div className="font-display text-xs sm:text-sm font-bold text-ink leading-tight truncate">
@@ -1835,11 +1673,11 @@ export function AppleOfDestiny() {
                   e.stopPropagation();
                   restartRound();
                 }}
-                className={`key !py-1 !px-3 sm:!py-1.5 sm:!px-3.5 text-xs font-bold shrink-0 shadow-sm ${
+                className={`key !py-1 !px-3 sm:!py-1.5 sm:!px-3.5 text-xs font-bold shrink-0 ${
                   feedback.success ? "key-sage" : "key-peach"
-                } hover:scale-105 active:scale-95 transition-transform`}
+                }`}
               >
-                {feedback.success ? "Next Apple ➔" : "Retry Shot ↻"}
+                {feedback.success ? "Next →" : "Retry ↻"}
               </button>
             </div>
           </div>

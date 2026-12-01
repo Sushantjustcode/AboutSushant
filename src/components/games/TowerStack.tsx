@@ -605,23 +605,22 @@ export function TowerStack() {
       {/* Top Header Bar */}
       <div className="w-full flex items-center justify-between pb-3 text-ink">
         {/* Score & Streak Counters */}
-        <div className="flex items-center gap-2">
-          <div className="bg-white/90 backdrop-blur-sm px-4 py-1.5 rounded-xl shadow-xs border border-white/60 flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <div className="bg-paper px-3.5 py-1.5 rounded-[4px] border border-ink/20 flex items-center gap-4">
             <div>
-              <span className="font-mono text-[0.62rem] text-lav-deep uppercase tracking-wider block font-semibold leading-none">Floors</span>
+              <span className="font-mono text-[0.62rem] text-ink-soft uppercase tracking-wider block font-semibold leading-none">Floors</span>
               <span className="font-display text-2xl font-bold text-ink leading-tight">{score}</span>
             </div>
-            <div className="w-[1px] h-6 bg-lav-light" />
+            <div className="w-px h-6 bg-ink/15" />
             <div>
-              <span className="font-mono text-[0.62rem] text-lav-deep uppercase tracking-wider block font-semibold leading-none">Best</span>
-              <span className="font-display text-2xl font-bold text-sage leading-tight">{highScore}</span>
+              <span className="font-mono text-[0.62rem] text-ink-soft uppercase tracking-wider block font-semibold leading-none">Best</span>
+              <span className="font-display text-2xl font-bold text-sage-deep leading-tight">{highScore}</span>
             </div>
           </div>
 
           {combo > 1 && (
-            <div className="bg-peach/25 border border-peach/50 px-3 py-1.5 rounded-xl flex items-center gap-1.5 animate-pulse">
-              <span className="text-sm">🔥</span>
-              <span className="font-display text-sm font-bold text-peach-deep">COMBO x{combo}</span>
+            <div className="bg-butter/60 border border-ink/20 px-2.5 py-1 rounded-[4px] font-mono text-xs font-bold text-ink">
+              COMBO x{combo}
             </div>
           )}
         </div>
@@ -632,7 +631,7 @@ export function TowerStack() {
             initGame();
             sfx.click();
           }}
-          className="key !px-3 !py-1.5 text-xs font-semibold flex items-center gap-1 hover:scale-105 active:scale-95 transition-transform"
+          className="key !px-3 !py-1.5 text-xs font-semibold flex items-center gap-1"
         >
           <span>↻</span>
           <span>Restart</span>
@@ -642,7 +641,7 @@ export function TowerStack() {
       {/* Main Game Screen Canvas */}
       <div
         onClick={placeBlock}
-        className="relative w-full aspect-[800/480] rounded-2xl overflow-hidden border-2 border-white/70 shadow-lg cursor-pointer bg-[#ece7f7]"
+        className="relative w-full aspect-[800/480] rounded-[4px] overflow-hidden border border-ink/25 cursor-pointer bg-[#ece7f7]"
       >
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
@@ -654,7 +653,7 @@ export function TowerStack() {
             e.stopPropagation();
             placeBlock();
           }}
-          className="key w-full max-w-[340px] !py-3 !text-sm font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-transform flex items-center justify-center gap-2"
+          className="key w-full max-w-[340px] !py-3 !text-sm font-bold flex items-center justify-center gap-2"
           style={{ ["--tone" as string]: "var(--color-sage)" }}
         >
           <span className="text-base">⬒</span>

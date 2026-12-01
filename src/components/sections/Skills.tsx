@@ -40,17 +40,17 @@ export function Skills() {
   };
 
   return (
-    <section ref={root} id="skills" aria-labelledby="skills-title" className="relative px-5 md:px-10 py-24 md:py-32">
+    <section ref={root} id="skills" aria-labelledby="skills-title" className="relative px-5 md:px-10 py-16 md:py-20">
       <div className="mx-auto max-w-[1040px]">
         {/* Section Header */}
-        <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
+        <div className="flex flex-wrap items-end justify-between gap-6 mb-10">
           <SectionHead
             num="02"
             label="Skills & Tools"
             tone="var(--color-butter)"
             title={
               <span id="skills-title">
-                My Tech Stack &amp; <em className="font-light text-lav-deep">Toolkit.</em>
+                Technical <em className="font-light text-lav-deep">Index.</em>
               </span>
             }
             kicker="Full-stack engineering, 3D modeling, and creative game development."
@@ -61,103 +61,76 @@ export function Skills() {
             className="key key-sm"
             onClick={toggleAll}
           >
-            {allOpen ? "▲ Collapse All" : "▼ Expand All"}
+            {allOpen ? "− Collapse All" : "+ Expand All"}
           </button>
         </div>
 
-        {/* Clean, Elegant Drawer Cabinet */}
-        <div data-cabinet className="grid sm:grid-cols-2 gap-3.5 sm:gap-4">
+        {/* Archival Specification Ledger — typographic rows replacing generic card grid + pill spam */}
+        <div data-cabinet className="paper !rounded-[6px] divide-y divide-ink/12 border border-ink/18 overflow-hidden">
           {SKILLS.map((g, i) => {
             const isOpen = open.has(g.id);
 
             return (
-              <div
-                key={g.id}
-                data-drawer
-                className={`paper !rounded-2xl overflow-hidden transition-shadow duration-200 border border-ink/10 ${
-                  isOpen ? "shadow-md ring-1 ring-lav-deep/20" : "shadow-xs"
-                } ${SKILLS.length % 2 && i === SKILLS.length - 1 ? "sm:col-span-2" : ""}`}
-              >
-                {/* Drawer Front / Handle Header */}
+              <div key={g.id} data-drawer className="transition-colors duration-150">
+                {/* Drawer Header Row */}
                 <button
                   type="button"
                   onClick={() => toggle(g.id)}
                   aria-expanded={isOpen}
                   aria-controls={`drawer-${g.id}`}
-                  className="w-full text-left p-3.5 sm:p-5 flex items-center justify-between gap-3 cursor-pointer select-none group"
+                  className="w-full text-left px-4 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-4 cursor-pointer select-none hover:bg-cream/40 transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    {/* Index badge */}
-                    <span className="font-mono text-xs font-bold text-ink-soft/70 w-5 sm:w-6">
+                  <div className="flex items-center gap-3.5 sm:gap-5 min-w-0">
+                    <span className="font-mono text-xs font-bold text-ink-soft w-6 shrink-0">
                       {String(i + 1).padStart(2, "0")}
                     </span>
 
-                    {/* Color dot indicator */}
                     <span
-                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full shrink-0 shadow-xs"
+                      className="w-2.5 h-2.5 shrink-0 border border-ink/25"
                       style={{ background: g.tone }}
                       aria-hidden
                     />
 
-                    {/* Title and Note */}
-                    <div className="min-w-0">
-                      <h3 className="font-display text-base sm:text-lg font-bold text-ink leading-tight">
+                    <div className="min-w-0 flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
+                      <h3 className="font-display text-lg sm:text-xl font-semibold text-ink leading-tight">
                         {g.label}
                       </h3>
-                      <p className="eyebrow !text-[0.62rem] text-ink-soft mt-0.5">
-                        {g.note} · {g.items.length} tools
-                      </p>
+                      <span className="font-mono text-[0.72rem] text-ink-soft">
+                        {g.note} · {g.items.length} entries
+                      </span>
                     </div>
                   </div>
 
-                  {/* Clean Skeuomorphic Pull Handle */}
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="font-mono text-[0.68rem] text-ink-soft/70 hidden sm:inline"
-                    >
-                      {isOpen ? "Close" : "Open"}
-                    </span>
-                    <span
-                      className={`w-10 sm:w-12 h-5 sm:h-6 rounded-full flex items-center justify-center border transition-colors duration-200 ${
-                        isOpen
-                          ? "bg-ink text-ivory border-ink shadow-inner"
-                          : "bg-cream/80 text-ink border-ink/20 shadow-xs"
-                      }`}
-                    >
-                      <span
-                        className={`text-[0.65rem] sm:text-xs transition-transform duration-200 ${
-                          isOpen ? "rotate-180" : ""
-                        }`}
-                      >
-                        ▼
-                      </span>
-                    </span>
-                  </div>
+                  {/* Clean square mechanical +/- toggle */}
+                  <span
+                    className={`w-7 h-7 shrink-0 rounded-[4px] border flex items-center justify-center font-mono text-sm font-bold transition-colors ${
+                      isOpen
+                        ? "bg-ink text-ivory border-ink"
+                        : "bg-cream text-ink border-ink/25"
+                    }`}
+                    aria-hidden
+                  >
+                    {isOpen ? "−" : "+"}
+                  </span>
                 </button>
 
-                {/* Drawer Slide-Out Contents with smooth grid animation */}
+                {/* Drawer Contents — clean typographic index grid, zero capsule badges */}
                 <div
                   id={`drawer-${g.id}`}
                   className="grid overflow-hidden"
                   style={{
                     gridTemplateRows: isOpen ? "1fr" : "0fr",
                     opacity: isOpen ? 1 : 0,
-                    transition: "grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease",
+                    transition: "grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease",
                   }}
                 >
                   <div className="overflow-hidden min-h-0">
-                    <div className="p-3.5 pt-1 sm:p-5 sm:pt-1 border-t border-ink/5 bg-cream/35">
-                      <ul className="flex flex-wrap gap-1.5 sm:gap-2 pt-2" aria-hidden={!isOpen}>
+                    <div className="px-4 pb-5 pt-2 sm:pl-[4.75rem] sm:pr-6 border-t border-ink/10 bg-cream/30">
+                      <ul className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 pt-2" aria-hidden={!isOpen}>
                         {g.items.map((it) => (
-                          <li key={it}>
-                            <span
-                              className="chip !text-[0.76rem] !py-1 !px-2.5 shadow-xs"
-                              style={{
-                                ["--chip" as string]: g.tone,
-                              }}
-                            >
-                              {it}
-                            </span>
+                          <li key={it} className="flex items-baseline gap-2 text-sm text-ink">
+                            <span className="font-mono text-xs text-ink-soft/60" aria-hidden>/</span>
+                            <span className="font-medium">{it}</span>
                           </li>
                         ))}
                       </ul>

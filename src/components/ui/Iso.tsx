@@ -165,14 +165,16 @@ export function Cube({
 export function SectionHead({ num, label, title, kicker, tone = "var(--color-lav)", dark = false }: { num: string; label: string; title: ReactNode; kicker?: ReactNode; tone?: string; dark?: boolean }) {
   return (
     <header className="max-w-3xl" data-reveal>
-      <div className="flex items-center gap-3 mb-5">
-        <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md text-ink" style={{ background: tone, boxShadow: "0 2px 0 rgba(42,40,49,.25), inset 0 1px 0 rgba(255,255,255,.6)" }}>
+      <div className="flex items-center gap-3 mb-4">
+        <span className="inline-block w-2.5 h-2.5 shrink-0 border border-ink/25" style={{ background: tone }} aria-hidden />
+        <span className={`font-mono text-xs font-bold tracking-wider ${dark ? "text-ivory/80" : "text-ink"}`}>
           {num}
         </span>
+        <span className="h-px w-8 bg-ink/20" aria-hidden />
         <span className={`eyebrow ${dark ? "!text-ivory/70" : ""}`}>{label}</span>
       </div>
-      <h2 className="font-display text-[clamp(2.3rem,6vw,4.6rem)] leading-[0.98] tracking-tight font-semibold">{title}</h2>
-      {kicker && <p className={`mt-5 text-lg max-w-xl leading-relaxed ${dark ? "text-ivory/75" : "text-ink-soft"}`}>{kicker}</p>}
+      <h2 className="font-display text-[clamp(2.2rem,5.4vw,4.1rem)] leading-[1.02] tracking-tight font-semibold">{title}</h2>
+      {kicker && <p className={`mt-4 text-base sm:text-lg max-w-xl leading-relaxed ${dark ? "text-ivory/75" : "text-ink-soft"}`}>{kicker}</p>}
     </header>
   );
 }
