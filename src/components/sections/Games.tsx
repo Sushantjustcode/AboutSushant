@@ -129,37 +129,18 @@ export function Games() {
         />
 
         <div data-console className="mt-8 sm:mt-12 plastic p-2.5 sm:p-6 md:p-7 border border-ink/25" style={{ ["--tone" as string]: "#cfc7e6", borderRadius: 10 }}>
-          {/* Cartridges Selection Row + Fullscreen Button */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4 sm:mb-5">
-            <div role="tablist" aria-label="Choose a game" className="flex flex-wrap gap-2 sm:gap-2.5">
-              {CARTS.map((c) => (
-                <button
-                  key={c.id}
-                  role="tab"
-                  id={`tab-${c.id}`}
-                  aria-selected={cart === c.id}
-                  aria-controls="game-panel"
-                  onClick={() => {
-                    setCart(c.id);
-                    sfx.tab();
-                  }}
-                  className={`key !items-start !flex-col !gap-0 text-left !px-3.5 sm:!px-4 !py-2 sm:!py-2.5 !rounded-[4px] ${cart === c.id ? "ring-1 ring-ink/35" : "opacity-80"
-                    }`}
-                  style={{ ["--tone" as string]: cart === c.id ? c.tone : "var(--color-paper)" }}
-                >
-                  <span className="font-mono text-[0.62rem] opacity-65">CART {c.n}</span>
-                  <span className="font-display text-base sm:text-lg font-semibold leading-tight">{c.name}</span>
-                  <span className="eyebrow !text-[0.58rem]">{c.kind}</span>
-                </button>
-              ))}
-            </div>
+          {/* Cartridges Selection Row + Single Fullscreen Button */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3.5 sm:mb-5">
+            <span className="deboss font-mono text-[0.64rem] font-bold tracking-wider sm:hidden order-1 px-0.5">
+              SC-01 ARCADE
+            </span>
 
-            {/* Minimal fullscreen button */}
+            {/* Single Fullscreen Button */}
             <button
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
               title={isFullscreen ? "Exit Fullscreen (Esc)" : "Expand to Fullscreen"}
-              className="key !py-2 !px-2.5 sm:!py-2 sm:!px-3 text-xs flex items-center gap-1.5 self-center ml-auto"
+              className="order-1 sm:order-2 key !min-h-[34px] !min-w-0 !py-1.5 !px-2.5 sm:!py-2 sm:!px-3 text-xs items-center gap-1.5 sm:ml-auto"
               style={{ ["--tone" as string]: "var(--color-paper)" }}
             >
               <svg
@@ -178,10 +159,37 @@ export function Games() {
                   <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
                 )}
               </svg>
-              <span className="font-mono text-[0.68rem] font-bold uppercase tracking-wider text-ink hidden xs:inline sm:inline">
+              <span className="font-mono text-[0.65rem] sm:text-[0.68rem] font-bold uppercase tracking-wider text-ink">
                 {isFullscreen ? "Exit" : "Fullscreen"}
               </span>
             </button>
+
+            <div
+              role="tablist"
+              aria-label="Choose a game"
+              className="order-2 sm:order-1 w-full sm:w-auto grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5 sm:gap-2.5"
+            >
+              {CARTS.map((c) => (
+                <button
+                  key={c.id}
+                  role="tab"
+                  id={`tab-${c.id}`}
+                  aria-selected={cart === c.id}
+                  aria-controls="game-panel"
+                  onClick={() => {
+                    setCart(c.id);
+                    sfx.tab();
+                  }}
+                  className={`key !min-w-0 !items-start !flex-col !gap-0 text-left !px-2.5 sm:!px-4 !py-1.5 sm:!py-2.5 !rounded-[4px] ${cart === c.id ? "ring-1 ring-ink/35" : "opacity-80"
+                    }`}
+                  style={{ ["--tone" as string]: cart === c.id ? c.tone : "var(--color-paper)" }}
+                >
+                  <span className="font-mono text-[0.58rem] sm:text-[0.62rem] opacity-65">CART {c.n}</span>
+                  <span className="font-display text-xs sm:text-lg font-semibold leading-tight truncate w-full">{c.name}</span>
+                  <span className="eyebrow !text-[0.58rem] hidden sm:block">{c.kind}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Screen Console Frame */}
@@ -207,7 +215,7 @@ export function Games() {
                   <span className="font-display font-bold text-sm sm:text-base tracking-tight text-white">
                     {CARTS.find((c) => c.id === cart)?.name}
                   </span>
-                  <span className="font-mono text-[0.65rem] text-white/60 uppercase tracking-wider">
+                  <span className="hidden sm:inline font-mono text-[0.65rem] text-white/60 uppercase tracking-wider">
                     ESC TO EXIT
                   </span>
                 </div>
@@ -233,7 +241,8 @@ export function Games() {
 
                   <button
                     onClick={toggleFullscreen}
-                    className="key !py-1 !px-2.5 sm:!py-1.5 sm:!px-3 text-xs flex items-center gap-1 font-bold"
+                    aria-label="Exit Fullscreen"
+                    className="key !min-h-[34px] !min-w-0 !py-1 !px-2.5 sm:!py-1.5 sm:!px-3 text-xs flex items-center gap-1 font-bold"
                     style={{ ["--tone" as string]: "var(--color-peach)" }}
                     title="Exit Fullscreen (Esc)"
                   >
@@ -248,24 +257,26 @@ export function Games() {
               id="game-panel"
               role="tabpanel"
               aria-labelledby={`tab-${cart}`}
-              className={`rounded-[4px] p-1.5 sm:p-5 md:p-6 bg-paper flex flex-col justify-center overflow-hidden transition-all duration-300 ${isFullscreen
+              className={`rounded-[4px] p-1.5 sm:p-5 md:p-6 bg-paper flex flex-col overflow-x-hidden transition-all duration-300 ${isFullscreen
                   ? "w-full max-w-[960px] max-h-[90vh] sm:max-h-[86vh] flex-1 border border-white/20 overflow-y-auto"
-                  : "min-h-[450px] sm:min-h-[590px]"
+                  : "min-h-[300px] sm:min-h-[590px]"
                 }`}
               style={{ boxShadow: "inset 0 0 0 1px rgba(42,40,49,.12)" }}
             >
-              <Suspense
-                fallback={
-                  <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-                    <span className="w-8 h-8 border-3 border-ink/20 border-t-lav-deep rounded-full animate-spin" />
-                    <span className="font-mono text-xs text-ink-soft">Inserting Cartridge...</span>
-                  </div>
-                }
-              >
-                {isNearViewport && cart === "stack" && <TowerStack />}
-                {isNearViewport && cart === "destiny" && <AppleOfDestiny />}
-                {isNearViewport && cart === "mend" && <Puzzle />}
-              </Suspense>
+              <div className="w-full my-auto">
+                <Suspense
+                  fallback={
+                    <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+                      <span className="w-8 h-8 border-3 border-ink/20 border-t-lav-deep rounded-full animate-spin" />
+                      <span className="font-mono text-xs text-ink-soft">Inserting Cartridge...</span>
+                    </div>
+                  }
+                >
+                  {isNearViewport && cart === "stack" && <TowerStack />}
+                  {isNearViewport && cart === "destiny" && <AppleOfDestiny />}
+                  {isNearViewport && cart === "mend" && <Puzzle />}
+                </Suspense>
+              </div>
             </div>
           </div>
 

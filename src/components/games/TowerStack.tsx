@@ -625,13 +625,13 @@ export function TowerStack() {
           )}
         </div>
 
-        {/* Action Button */}
+        {/* Action Button (hidden on small phones to prevent crowding; tap bottom button to restart) */}
         <button
           onClick={() => {
             initGame();
             sfx.click();
           }}
-          className="key !px-3 !py-1.5 text-xs font-semibold flex items-center gap-1"
+          className="hidden sm:flex key !px-3 !py-1.5 text-xs font-semibold items-center gap-1"
         >
           <span>↻</span>
           <span>Restart</span>

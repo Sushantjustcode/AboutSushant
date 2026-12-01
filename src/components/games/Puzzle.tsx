@@ -44,9 +44,9 @@ export function Puzzle() {
   };
 
   return (
-    <div className="grid md:grid-cols-[auto_1fr] gap-6 items-center">
-      <div className="well p-3 mx-auto" role="grid" aria-label="Circuit Mend puzzle, 5 by 5 grid of lights">
-        <div className="grid grid-cols-5 gap-2">
+    <div className="grid md:grid-cols-[auto_1fr] gap-3.5 sm:gap-6 items-center py-1 sm:py-0">
+      <div className="well p-2 sm:p-3 mx-auto" role="grid" aria-label="Circuit Mend puzzle, 5 by 5 grid of lights">
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
           {board.map((on, i) => (
             <button
               key={i}
@@ -54,7 +54,7 @@ export function Puzzle() {
               aria-label={`Row ${Math.floor(i / N) + 1}, column ${(i % N) + 1}, light ${on ? "on" : "off"}`}
               aria-pressed={on}
               onClick={() => tap(i)}
-              className="w-[52px] h-[52px] sm:w-[58px] sm:h-[58px] rounded-[4px] cursor-pointer transition-all duration-150 active:scale-95 border border-ink/20"
+              className="w-[44px] h-[44px] sm:w-[58px] sm:h-[58px] rounded-[4px] cursor-pointer transition-all duration-150 active:scale-95 border border-ink/20"
               style={{
                 background: on ? "#ecd896" : "#645d8e",
                 boxShadow: on
@@ -67,13 +67,13 @@ export function Puzzle() {
       </div>
       <div>
         <p className="eyebrow">Circuit Mend</p>
-        <h4 className="font-display text-3xl font-semibold leading-tight mt-1">Switch every light off.</h4>
-        <p className="text-sm text-ink-soft mt-2 max-w-xs">Each press flips that light and its four neighbours. Order doesn't matter, only which cells you press. Plan it, don't spam it.</p>
-        <div className="mt-4 flex items-center gap-4 font-mono text-xs font-bold" aria-live="polite">
+        <h4 className="font-display text-2xl sm:text-3xl font-semibold leading-tight mt-0.5 sm:mt-1">Switch every light off.</h4>
+        <p className="text-xs sm:text-sm text-ink-soft mt-1.5 sm:mt-2 max-w-xs">Each press flips that light and its four neighbours. Order doesn't matter, only which cells you press. Plan it, don't spam it.</p>
+        <div className="mt-2.5 sm:mt-4 flex items-center gap-4 font-mono text-xs font-bold" aria-live="polite">
           <span className="text-ink">MOVES: {moves}</span>
           {solved && <span className="text-sage-deep">SOLVED ✓</span>}
         </div>
-        <button className="key key-lav mt-4" onClick={reset}>
+        <button className="key key-lav mt-2.5 sm:mt-4" onClick={reset}>
           {solved ? "New puzzle" : "Shuffle new board"}
         </button>
       </div>

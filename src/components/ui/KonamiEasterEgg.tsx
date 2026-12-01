@@ -105,7 +105,7 @@ export function KonamiEasterEgg() {
           Konami Code Activated
         </span>
         <p className="font-sans text-xs text-ink-soft mt-0.5">
-          Dual craftsman mode unlocked: MERN engineering + 3D atmospheric worldcraft.
+          You must be someone special if you know this secret.
         </p>
       </div>
       <button

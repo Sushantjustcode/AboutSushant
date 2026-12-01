@@ -11,7 +11,7 @@ let localSoundEnabled = true;
 const sounds = {
   throw: () => localSoundEnabled && sfx.whoosh(),
   appleHit: () => localSoundEnabled && sfx.appleHit(),
-  bodyHit: () => localSoundEnabled && sfx.bad(),
+  bodyHit: () => localSoundEnabled && sfx.humanUgh(),
   groundHit: () => localSoundEnabled && sfx.thud(),
   appleBounce: () => localSoundEnabled && sfx.pop(),
   victory: () => localSoundEnabled && sfx.win(),
@@ -1536,9 +1536,9 @@ export function AppleOfDestiny() {
   return (
     <div className="w-full flex flex-col items-center select-none font-sans">
       {/* Arcade Header HUD: Ultra-compact, single-line on mobile to maximize canvas height */}
-      {/* Mobile Bar (< sm) */}
-      <div className="w-full flex items-center justify-between gap-1 mb-1.5 px-0.5 sm:hidden text-xs">
-        <div className="flex items-center gap-2 font-mono text-[0.66rem] font-bold text-ink min-w-0">
+      {/* Mobile Bar (< sm): Clean telemetry only — buttons hidden on small screens so nothing overlaps */}
+      <div className="w-full flex items-center justify-between gap-2 mb-1.5 px-1 sm:hidden font-mono text-[0.68rem] font-bold text-ink">
+        <div className="flex items-center gap-2 min-w-0 truncate">
           <span className="shrink-0">DIST {targetDistanceMeters}m</span>
           <span className="opacity-30">|</span>
           <span className="shrink-0" title="Crosswind velocity">
@@ -1546,28 +1546,10 @@ export function AppleOfDestiny() {
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 font-mono text-[0.68rem] font-bold text-ink shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <span>ST {streak}</span>
           <span className="opacity-30">|</span>
           <span>SC {score}</span>
-        </div>
-
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            onClick={toggleSound}
-            className="key !py-1 !px-1.5 font-mono text-[0.65rem] leading-none"
-            title={soundOn ? "Mute" : "Unmute"}
-          >
-            {soundOn ? "SFX ON" : "MUTE"}
-          </button>
-          <button
-            onClick={restartRound}
-            className="key !py-1 !px-2 text-[0.68rem] font-bold flex items-center gap-0.5 leading-none"
-            title="Generate new landscape"
-          >
-            <span>↻</span>
-            <span>New</span>
-          </button>
         </div>
       </div>
 
@@ -1646,23 +1628,23 @@ export function AppleOfDestiny() {
 
         {/* Result Banner */}
         {feedback && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[94%] sm:max-w-md w-full px-2">
+          <div className="absolute top-1.5 sm:top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[96%] sm:max-w-md w-full px-1.5 sm:px-2">
             <div
-              className={`paper !rounded-[4px] px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-3 border ${
+              className={`paper !rounded-[4px] px-2.5 py-1.5 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 border ${
                 feedback.success
                   ? "border-sage-deep bg-[#f7fbf3]"
                   : "border-peach-deep bg-[#fff5f2]"
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="font-mono text-xs font-bold shrink-0 px-1.5 py-0.5 border border-ink/20 rounded-[3px]">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="hidden sm:inline-block font-mono text-xs font-bold shrink-0 px-1.5 py-0.5 border border-ink/20 rounded-[3px]">
                   {feedback.success ? "HIT" : "MISS"}
                 </span>
                 <div className="min-w-0">
                   <div className="font-display text-xs sm:text-sm font-bold text-ink leading-tight truncate">
                     {feedback.text}
                   </div>
-                  <div className="text-[0.68rem] sm:text-xs text-ink-soft truncate">
+                  <div className="text-[0.64rem] sm:text-xs text-ink-soft truncate">
                     {feedback.sub}
                   </div>
                 </div>
@@ -1673,7 +1655,7 @@ export function AppleOfDestiny() {
                   e.stopPropagation();
                   restartRound();
                 }}
-                className={`key !py-1 !px-3 sm:!py-1.5 sm:!px-3.5 text-xs font-bold shrink-0 ${
+                className={`key !min-h-[32px] sm:!min-h-0 !py-1 !px-2.5 sm:!py-1.5 sm:!px-3.5 text-[0.7rem] sm:text-xs font-bold shrink-0 ${
                   feedback.success ? "key-sage" : "key-peach"
                 }`}
               >

@@ -199,11 +199,10 @@ export function Nav() {
                       e.preventDefault();
                       handleNavClick(n.id);
                     }}
-                    className={`cursor-pointer px-3 py-1.5 text-[0.83rem] font-semibold transition-all duration-200 inline-block select-none border-b-2 ${
-                      isCurrent
+                    className={`cursor-pointer px-3 py-1.5 text-[0.83rem] font-semibold transition-all duration-200 inline-block select-none border-b-2 ${isCurrent
                         ? "border-lav-deep text-ink"
                         : "border-transparent text-ink-soft hover:text-lav-deep hover:border-lav-deep/40"
-                    }`}
+                      }`}
                   >
                     {n.label}
                   </a>

@@ -450,6 +450,141 @@ class AcousticSoundManager {
     this.playWoodTap(ctx, now + 0.07, { freq: 145, harmonicRatio: 1.6, decay: 0.085, gain: 0.28, strikeFreq: 420, strikeLevel: 0.18 });
   }
 
+  /** Brutal visceral human "UUGH!" vocal grunt + flesh/rib spear impact */
+  public humanUgh() {
+    const ctx = this.canPlay("humanUgh", 180);
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+
+    // 1. Heavy spear-into-torso blunt flesh/rib thump (0 - 110ms)
+    const thumpOsc = ctx.createOscillator();
+    const thumpGain = ctx.createGain();
+    thumpOsc.type = "sine";
+    thumpOsc.frequency.setValueAtTime(118, now);
+    thumpOsc.frequency.exponentialRampToValueAtTime(34, now + 0.095);
+    thumpGain.gain.setValueAtTime(0.001, now);
+    thumpGain.gain.linearRampToValueAtTime(0.95, now + 0.005);
+    thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.115);
+    thumpOsc.connect(thumpGain);
+    thumpGain.connect(this.masterGain);
+    thumpOsc.start(now);
+    thumpOsc.stop(now + 0.125);
+
+    if (this.noiseBuffer) {
+      const impSrc = ctx.createBufferSource();
+      impSrc.buffer = this.noiseBuffer;
+      const impBp = ctx.createBiquadFilter();
+      impBp.type = "bandpass";
+      impBp.frequency.setValueAtTime(340, now);
+      impBp.Q.setValueAtTime(1.5, now);
+      const impG = ctx.createGain();
+      impG.gain.setValueAtTime(0.001, now);
+      impG.gain.linearRampToValueAtTime(0.75, now + 0.003);
+      impG.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      impSrc.connect(impBp);
+      impBp.connect(impG);
+      impG.connect(this.masterGain);
+      impSrc.start(now);
+      impSrc.stop(now + 0.075);
+    }
+
+    // 2. Glottal vocal cord source ("UUGH!" pitch drop with strained throat grit)
+    const vocalBus = ctx.createGain();
+    vocalBus.gain.setValueAtTime(0.001, now + 0.012);
+    vocalBus.gain.linearRampToValueAtTime(0.85, now + 0.042);
+    vocalBus.gain.setValueAtTime(0.82, now + 0.14);
+    vocalBus.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+
+    const oscA = ctx.createOscillator();
+    const oscB = ctx.createOscillator();
+    oscA.type = "sawtooth";
+    oscB.type = "sawtooth";
+
+    const fStart = this.vary(138, 0.04);
+    const fEnd = this.vary(68, 0.04);
+    oscA.frequency.setValueAtTime(fStart, now + 0.012);
+    oscA.frequency.exponentialRampToValueAtTime(fEnd, now + 0.42);
+    oscB.frequency.setValueAtTime(fStart * 1.018, now + 0.012);
+    oscB.frequency.exponentialRampToValueAtTime(fEnd * 0.985, now + 0.42);
+
+    // Guttural vocal-cord strain vibrato
+    const gritLfo = ctx.createOscillator();
+    const gritDepth = ctx.createGain();
+    gritLfo.frequency.setValueAtTime(26, now);
+    gritDepth.gain.setValueAtTime(4.5, now);
+    gritLfo.connect(gritDepth);
+    gritDepth.connect(oscA.frequency);
+    gritLfo.start(now + 0.012);
+    gritLfo.stop(now + 0.47);
+
+    // Parallel human vowel-tract formants (dark choked "UH / UGH" vowel)
+    const f1 = ctx.createBiquadFilter();
+    f1.type = "bandpass";
+    f1.frequency.setValueAtTime(540, now + 0.012);
+    f1.frequency.exponentialRampToValueAtTime(360, now + 0.42);
+    f1.Q.setValueAtTime(4.2, now);
+
+    const f2 = ctx.createBiquadFilter();
+    f2.type = "bandpass";
+    f2.frequency.setValueAtTime(1080, now + 0.012);
+    f2.frequency.exponentialRampToValueAtTime(760, now + 0.42);
+    f2.Q.setValueAtTime(5.2, now);
+
+    const f1Gain = ctx.createGain();
+    const f2Gain = ctx.createGain();
+    f1Gain.gain.setValueAtTime(0.85, now);
+    f2Gain.gain.setValueAtTime(0.45, now);
+
+    // Chest sub-resonance
+    const chestLp = ctx.createBiquadFilter();
+    chestLp.type = "lowpass";
+    chestLp.frequency.setValueAtTime(260, now);
+    const chestGain = ctx.createGain();
+    chestGain.gain.setValueAtTime(0.55, now);
+
+    oscA.connect(vocalBus);
+    oscB.connect(vocalBus);
+
+    vocalBus.connect(f1);
+    f1.connect(f1Gain);
+    f1Gain.connect(this.masterGain);
+
+    vocalBus.connect(f2);
+    f2.connect(f2Gain);
+    f2Gain.connect(this.masterGain);
+
+    vocalBus.connect(chestLp);
+    chestLp.connect(chestGain);
+    chestGain.connect(this.masterGain);
+
+    oscA.start(now + 0.012);
+    oscB.start(now + 0.012);
+    oscA.stop(now + 0.48);
+    oscB.stop(now + 0.48);
+
+    // 3. Wind-knocked-out diaphragm gasp/wheeze
+    if (this.noiseBuffer) {
+      const gasp = ctx.createBufferSource();
+      gasp.buffer = this.noiseBuffer;
+      const gaspBp = ctx.createBiquadFilter();
+      gaspBp.type = "bandpass";
+      gaspBp.frequency.setValueAtTime(520, now + 0.02);
+      gaspBp.frequency.exponentialRampToValueAtTime(310, now + 0.46);
+      gaspBp.Q.setValueAtTime(2.0, now);
+
+      const gaspG = ctx.createGain();
+      gaspG.gain.setValueAtTime(0.001, now + 0.02);
+      gaspG.gain.linearRampToValueAtTime(0.48, now + 0.055);
+      gaspG.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+
+      gasp.connect(gaspBp);
+      gaspBp.connect(gaspG);
+      gaspG.connect(this.masterGain);
+      gasp.start(now + 0.02);
+      gasp.stop(now + 0.49);
+    }
+  }
+
   /** 14. Leather / wood hollow ball kick */
   public kick() {
     const ctx = this.canPlay("kick", 45);
@@ -546,6 +681,7 @@ export const sfx = {
   coin: () => soundManager.coin(),
   win: () => soundManager.win(),
   bad: () => soundManager.bad(),
+  humanUgh: () => soundManager.humanUgh(),
   kick: () => soundManager.kick(),
   thud: () => soundManager.thud(),
   whoosh: () => soundManager.whoosh(),
